@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { supabase, supabaseAdmin, isSupabaseConfigured } from '@/lib/supabase';
 import { sendWhatsAppViaFonnte } from '@/lib/fonnte';
 import { SubmissionPayload } from '@/lib/types';
 
@@ -19,9 +19,11 @@ export async function POST(req: Request) {
     let targetPhone = process.env.TARGET_PHONE || '';
     let sessionName = 'Will You Be Mine';
 
-    if (isSupabaseConfigured && supabase) {
+    const db = supabaseAdmin || supabase;
+
+    if (isSupabaseConfigured && db) {
       // 1. Ambil config global untuk token Fonnte & nomor WA langsung dari Supabase
-      const { data: configData } = await supabase
+      const { data: configData } = await db
         .from('app_config')
         .select('*')
         .eq('id', 1)
@@ -35,7 +37,7 @@ export async function POST(req: Request) {
       // 2. Ambil detail sesi yang sedang dijawab
       let allowMultiple = true;
       if (session_id) {
-        const { data: sessionData } = await supabase
+        const { data: sessionData } = await db
           .from('sessions')
           .select('*')
           .eq('id', session_id)
@@ -48,7 +50,7 @@ export async function POST(req: Request) {
 
         // Cek anti-spam per sesi jika allow_multiple_submissions = false
         if (!allowMultiple && client_session_id) {
-          const { data: existingSubmissions } = await supabase
+          const { data: existingSubmissions } = await db
             .from('submissions')
             .select('id')
             .eq('session_id', session_id)
@@ -64,7 +66,7 @@ export async function POST(req: Request) {
         }
 
         // 3. Simpan jawaban ke tabel submissions
-        const { error: insertError } = await supabase.from('submissions').insert([
+        const { error: insertError } = await db.from('submissions').insert([
           {
             session_id: session_id,
             client_session_id: client_session_id || 'anonymous',
@@ -79,7 +81,7 @@ export async function POST(req: Request) {
         }
 
         // 4. Tandai sesi sebagai SUDAH DIJAWAB (is_answered = true)
-        await supabase
+        await db
           .from('sessions')
           .update({
             is_answered: true,

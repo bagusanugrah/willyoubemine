@@ -20,12 +20,15 @@ class SupabaseService {
   static const String _keySupabaseAnonKey = 'supabase_anon_key';
   static const String _keyCachedPasscode = 'cached_passcode';
 
+  static const String _defaultUrl = '';
+  static const String _defaultKey = '';
+
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
-    final url = prefs.getString(_keySupabaseUrl);
-    final key = prefs.getString(_keySupabaseAnonKey);
+    final url = prefs.getString(_keySupabaseUrl) ?? _defaultUrl;
+    final key = prefs.getString(_keySupabaseAnonKey) ?? _defaultKey;
 
-    if (url != null && key != null && url.isNotEmpty && key.isNotEmpty) {
+    if (url.isNotEmpty && key.isNotEmpty) {
       try {
         await Supabase.initialize(
           url: url,
@@ -65,8 +68,8 @@ class SupabaseService {
   Future<Map<String, String?>> getSavedCredentials() async {
     final prefs = await SharedPreferences.getInstance();
     return {
-      'url': prefs.getString(_keySupabaseUrl),
-      'key': prefs.getString(_keySupabaseAnonKey),
+      'url': prefs.getString(_keySupabaseUrl) ?? _defaultUrl,
+      'key': prefs.getString(_keySupabaseAnonKey) ?? _defaultKey,
     };
   }
 

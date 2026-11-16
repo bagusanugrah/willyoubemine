@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   supabase,
+  supabaseAdmin,
   isSupabaseConfigured,
   defaultMockConfig,
   defaultMockSession,
@@ -10,8 +11,9 @@ import {
 export async function GET(req: NextRequest) {
   try {
     const requestedSessionId = req.nextUrl.searchParams.get('session');
+    const db = supabaseAdmin || supabase;
 
-    if (!isSupabaseConfigured || !supabase) {
+    if (!isSupabaseConfigured || !db) {
       return NextResponse.json({
         config: defaultMockConfig,
         session: defaultMockSession,
@@ -21,7 +23,7 @@ export async function GET(req: NextRequest) {
     }
 
     // 1. Fetch global app config
-    const { data: globalConfig } = await supabase
+    const { data: globalConfig } = await db
       .from('app_config')
       .select('id, auth_passcode, fonnte_token, target_phone')
       .eq('id', 1)
@@ -30,7 +32,7 @@ export async function GET(req: NextRequest) {
     // 2. Fetch Session:
     // If specific session requested, load it.
     // Otherwise load the published session (is_published = true), newest first.
-    let sessionQuery = supabase.from('sessions').select('*');
+    let sessionQuery = db.from('sessions').select('*');
 
     if (requestedSessionId) {
       sessionQuery = sessionQuery.eq('id', requestedSessionId);
@@ -47,7 +49,7 @@ export async function GET(req: NextRequest) {
     const currentSession = sessionData || defaultMockSession;
 
     // 3. Fetch questions belonging to this session
-    const { data: questionsData, error: questionsError } = await supabase
+    const { data: questionsData, error: questionsError } = await db
       .from('questions')
       .select('*')
       .eq('session_id', currentSession.id)
