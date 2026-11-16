@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     let sessionName = 'Will You Be Mine';
 
     if (isSupabaseConfigured && supabase) {
-      // 1. Ambil config global untuk token Fonnte & nomor WA
+      // 1. Ambil config global untuk token Fonnte & nomor WA langsung dari Supabase
       const { data: configData } = await supabase
         .from('app_config')
         .select('*')
@@ -28,8 +28,8 @@ export async function POST(req: Request) {
         .maybeSingle();
 
       if (configData) {
-        if (configData.fonnte_token) fonnteToken = configData.fonnte_token;
-        if (configData.target_phone) targetPhone = configData.target_phone;
+        if (configData.fonnte_token) fonnteToken = configData.fonnte_token.trim();
+        if (configData.target_phone) targetPhone = configData.target_phone.trim();
       }
 
       // 2. Ambil detail sesi yang sedang dijawab

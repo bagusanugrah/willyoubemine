@@ -144,10 +144,10 @@ Buka browser di `http://localhost:3000`.
 1. Push repositori ini ke GitHub kamu.
 2. Buka [https://vercel.com](https://vercel.com) > **Add New Project** > Impor repositori GitHub kamu.
 3. Di bagian **Root Directory**, pilih folder `web`.
-4. Di bagian **Environment Variables**, masukkan:
+4. Di bagian **Environment Variables**, cukup masukkan:
    - `NEXT_PUBLIC_SUPABASE_URL` = URL Supabase kamu
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = Anon key Supabase kamu
-   - *(Opsional)* `FONNTE_TOKEN` & `TARGET_PHONE` (otomatis disinkron dari database jika diset di aplikasi Android).
+   *(💡 Token Fonnte & Nomor WhatsApp tidak perlu di-hardcode di Vercel, karena tersimpan terpusat di database Supabase dan bisa kamu ubah-ubah kapan saja langsung dari aplikasi Android)*.
 5. Klik **Deploy**!
 
 ---
