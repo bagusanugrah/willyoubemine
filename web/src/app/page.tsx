@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import FloatingHearts from '@/components/FloatingHearts';
-import AudioPlayer from '@/components/AudioPlayer';
+import AudioPlayer, { AudioPlayerRef } from '@/components/AudioPlayer';
 import IntroScreen from '@/components/IntroScreen';
 import QuestionScreen from '@/components/QuestionScreen';
 import EndingScreen from '@/components/EndingScreen';
@@ -26,6 +26,11 @@ function RomanticFlow() {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [questionCount, setQuestionCount] = useState<number>(1);
   const [clientSessionId, setClientSessionId] = useState<string>('');
+  const audioPlayerRef = useRef<AudioPlayerRef | null>(null);
+
+  const handleOpenEnvelope = () => {
+    audioPlayerRef.current?.playWithSound();
+  };
 
   useEffect(() => {
     // 1. Client Session ID setup for anti-spam tracking
@@ -165,6 +170,7 @@ function RomanticFlow() {
 
       {/* Music Player */}
       <AudioPlayer
+        ref={audioPlayerRef}
         url={session?.sound_url}
         isReady={step !== 'loading' && step !== 'no_session'}
       />
@@ -200,7 +206,9 @@ function RomanticFlow() {
           <IntroScreen
             title={session.intro_title || 'Hai Kamu... ❤️'}
             text={session.intro_text || 'Ada sesuatu yang mau aku omongin dari hati ke hati...'}
+            recipientName="Sondang Anjelina"
             onNext={handleStartQuestions}
+            onOpenEnvelope={handleOpenEnvelope}
           />
         )}
 
