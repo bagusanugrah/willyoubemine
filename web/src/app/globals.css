@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --primary-romantic: #e11d48;
+    --primary-soft: #ffe4e6;
+    --primary-glow: rgba(225, 29, 72, 0.35);
+  }
+
+  body {
+    background: radial-gradient(circle at 50% 20%, #fff1f2 0%, #ffe4e6 50%, #fecdd3 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: #4c0519;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+}
+
+/* Glassmorphism romantic cards */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 228, 230, 0.8);
+  box-shadow: 0 20px 40px -15px rgba(225, 29, 72, 0.15), 0 0 20px rgba(254, 205, 211, 0.3);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid #fecdd3;
+  transition: all 0.25s ease-in-out;
+}
+
+.glass-input:focus {
+  border-color: #e11d48;
+  box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.15);
+  outline: none;
+}
+
+/* Gentle Heartbeat pulse */
+@keyframes heartPulse {
+  0% { transform: scale(1); }
+  14% { transform: scale(1.12); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.15); }
+  70% { transform: scale(1); }
+}
+
+.animate-heart-pulse {
+  animation: heartPulse 2.4s infinite ease-in-out;
+}
+
+/* Floating animation */
+@keyframes softFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(1.5deg); }
+}
+
+.animate-soft-float {
+  animation: softFloat 4s ease-in-out infinite;
+}
+
+/* Shimmer gradient */
+@keyframes shimmerGlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.romantic-gradient-text {
+  background: linear-gradient(135deg, #be123c, #e11d48, #f43f5e, #be123c);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmerGlow 6s linear infinite;
+}
