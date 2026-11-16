@@ -280,6 +280,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 80, top: 8),
           children: [
+            if (!_supabaseService.isInitialized)
+              Card(
+                color: Colors.amber.shade50,
+                elevation: 0,
+                margin: const EdgeInsets.only(bottom: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: Colors.amber.shade300),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Icon(Icons.cloud_off_rounded, color: Colors.amber.shade800),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Mode Demo Lokal (Belum Terhubung)',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.amber.shade900,
+                              ),
+                            ),
+                            Text(
+                              'Buka Pengaturan Global untuk menghubungkan project Supabase milikmu sendiri.',
+                              style: TextStyle(fontSize: 12, color: Colors.amber.shade900),
+                            ),
+                          ],
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => setState(() => _currentIndex = 1),
+                        child: const Text('Buka'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
             // Header stats
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),

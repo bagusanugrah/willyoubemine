@@ -30,39 +30,62 @@ class SupabaseService {
 
     if (url.isNotEmpty && key.isNotEmpty) {
       try {
-        await Supabase.initialize(
-          url: url,
-          // ignore: deprecated_member_use
-          anonKey: key,
-        );
-        _client = Supabase.instance.client;
+        try {
+          await Supabase.initialize(
+            url: url,
+            // ignore: deprecated_member_use
+            anonKey: key,
+          );
+        } catch (_) {}
+        _client = SupabaseClient(url, key);
         _isInitialized = true;
       } catch (e) {
         debugPrint('Supabase init error: $e');
         _client = null;
         _isInitialized = false;
       }
+    } else {
+      _client = null;
+      _isInitialized = false;
     }
   }
 
   Future<bool> connect({required String url, required String anonKey}) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_keySupabaseUrl, url.trim());
-      await prefs.setString(_keySupabaseAnonKey, anonKey.trim());
+      final cleanUrl = url.trim();
+      final cleanKey = anonKey.trim();
 
-      await Supabase.initialize(
-        url: url.trim(),
-        // ignore: deprecated_member_use
-        anonKey: anonKey.trim(),
-      );
-      _client = Supabase.instance.client;
+      if (cleanUrl.isEmpty || cleanKey.isEmpty) {
+        await disconnect();
+        return true;
+      }
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_keySupabaseUrl, cleanUrl);
+      await prefs.setString(_keySupabaseAnonKey, cleanKey);
+
+      try {
+        await Supabase.initialize(
+          url: cleanUrl,
+          // ignore: deprecated_member_use
+          anonKey: cleanKey,
+        );
+      } catch (_) {}
+      _client = SupabaseClient(cleanUrl, cleanKey);
       _isInitialized = true;
       return true;
     } catch (e) {
       debugPrint('Error connecting to Supabase: $e');
       return false;
     }
+  }
+
+  Future<void> disconnect() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_keySupabaseUrl);
+    await prefs.remove(_keySupabaseAnonKey);
+    _client = null;
+    _isInitialized = false;
   }
 
   Future<Map<String, String?>> getSavedCredentials() async {

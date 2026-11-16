@@ -72,12 +72,16 @@ class _ConfigScreenState extends State<ConfigScreen> {
 
     setState(() => _isSaving = true);
 
-    if (_supabaseUrlController.text.trim().isNotEmpty &&
-        _supabaseKeyController.text.trim().isNotEmpty) {
+    final url = _supabaseUrlController.text.trim();
+    final key = _supabaseKeyController.text.trim();
+
+    if (url.isNotEmpty && key.isNotEmpty) {
       await _supabaseService.connect(
-        url: _supabaseUrlController.text.trim(),
-        anonKey: _supabaseKeyController.text.trim(),
+        url: url,
+        anonKey: key,
       );
+    } else {
+      await _supabaseService.disconnect();
     }
 
     final newConfig = AppConfig(
@@ -306,6 +310,49 @@ class _ConfigScreenState extends State<ConfigScreen> {
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      margin: const EdgeInsets.only(bottom: 16),
+                      decoration: BoxDecoration(
+                        color: _supabaseService.isInitialized
+                            ? Colors.green.shade50
+                            : Colors.amber.shade50,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: _supabaseService.isInitialized
+                              ? Colors.green.shade200
+                              : Colors.amber.shade200,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            _supabaseService.isInitialized
+                                ? Icons.check_circle_rounded
+                                : Icons.cloud_off_rounded,
+                            color: _supabaseService.isInitialized
+                                ? Colors.green.shade700
+                                : Colors.amber.shade800,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _supabaseService.isInitialized
+                                  ? 'Terhubung ke Supabase. Sesi & jawaban tersinkronisasi.'
+                                  : 'Belum Terhubung (Mode Demo Lokal). Masukkan kredensial Supabase milikmu.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: _supabaseService.isInitialized
+                                    ? Colors.green.shade900
+                                    : Colors.amber.shade900,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     TextFormField(
                       controller: _supabaseUrlController,
                       decoration: const InputDecoration(
