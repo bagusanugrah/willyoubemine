@@ -206,7 +206,6 @@ function RomanticFlow() {
           <IntroScreen
             title={session.intro_title || 'Hai Kamu... ❤️'}
             text={session.intro_text || 'Ada sesuatu yang mau aku omongin dari hati ke hati...'}
-            recipientName="Sondang Anjelina"
             onNext={handleStartQuestions}
             onOpenEnvelope={handleOpenEnvelope}
           />

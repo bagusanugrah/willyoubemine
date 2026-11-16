@@ -1,12 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Heart, Sparkles, ArrowRight, Mail, MailOpen } from 'lucide-react';
+import { Heart, Sparkles, ArrowRight, MailOpen } from 'lucide-react';
 
 interface IntroScreenProps {
   title: string;
   text: string;
-  recipientName?: string;
   onNext: () => void;
   onOpenEnvelope?: () => void;
 }
@@ -14,7 +13,6 @@ interface IntroScreenProps {
 export default function IntroScreen({
   title,
   text,
-  recipientName = 'Sondang Anjelina',
   onNext,
   onOpenEnvelope,
 }: IntroScreenProps) {
@@ -22,7 +20,7 @@ export default function IntroScreen({
   const [isAnimating, setIsAnimating] = useState(false);
 
   const handleOpen = () => {
-    // 1. Panggil pemutar musik langsung di dalam event klik ini agar suara nyala otomatis
+    // 1. Putar musik langsung di dalam event klik ini agar browser langsung mengizinkan audio
     if (onOpenEnvelope) {
       onOpenEnvelope();
     }
@@ -32,76 +30,84 @@ export default function IntroScreen({
     setTimeout(() => {
       setIsOpened(true);
       setIsAnimating(false);
-    }, 450);
+    }, 400);
   };
 
   // =========================================================================
-  // TAMPILAN 1: AMPLOP TERTUTUP BERSEGEL (COVER SEBELUM DIKLIK)
+  // TAMPILAN 1: AMPLOP SURAT CINTA MINIMALIS DARI BAGUS UNTUK SONDANG
   // =========================================================================
   if (!isOpened) {
     return (
-      <div className="w-full max-w-lg mx-auto px-4 py-8 animate-soft-float">
-        <div className="glass-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden shadow-2xl transition-all duration-500">
-          {/* Efek pendaran cahaya romantis */}
-          <div className="absolute -top-12 -left-12 w-32 h-32 bg-rose-300/40 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-12 -right-12 w-32 h-32 bg-pink-300/40 rounded-full blur-2xl pointer-events-none" />
+      <div className="w-full max-w-md mx-auto px-4 py-8 animate-soft-float">
+        <div
+          onClick={handleOpen}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') handleOpen();
+          }}
+          className={`relative aspect-[16/11] rounded-3xl bg-gradient-to-b from-[#fffbf5] via-[#fff5f6] to-[#fde8ec] border-2 border-rose-200/90 shadow-2xl p-6 flex flex-col justify-between items-center text-center overflow-hidden cursor-pointer group transition-all duration-500 hover:shadow-rose-500/30 hover:border-rose-300 hover:scale-[1.02] active:scale-[0.98] ${
+            isAnimating ? 'scale-105 rotate-1 opacity-90' : ''
+          }`}
+        >
+          {/* Efek pendaran cahaya lembut di belakang */}
+          <div className="absolute -top-12 -left-12 w-32 h-32 bg-rose-300/30 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute -bottom-12 -right-12 w-32 h-32 bg-pink-300/30 rounded-full blur-2xl pointer-events-none" />
 
-          {/* Badge Penerima Pesan */}
-          <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-rose-100/90 border border-rose-200 text-rose-700 text-xs sm:text-sm font-medium mb-6 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5 text-rose-500" />
-            <span>Spesial Untukmu: <strong className="font-semibold text-rose-900">{recipientName}</strong></span>
-            <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
+          {/* Lipatan Segitiga Amplop Bagian Atas (SVG Envelope Flap) */}
+          <div className="absolute top-0 inset-x-0 h-3/5 overflow-hidden pointer-events-none">
+            <svg
+              viewBox="0 0 400 240"
+              preserveAspectRatio="none"
+              className="w-full h-full drop-shadow-md"
+            >
+              {/* Segitiga penutup amplop */}
+              <polygon
+                points="0,0 400,0 200,180"
+                fill="#fff1f3"
+                stroke="#fecdd3"
+                strokeWidth="2"
+              />
+              {/* Gradien bayangan lipatan kiri & kanan */}
+              <polygon
+                points="0,0 200,180 0,240"
+                fill="#fde2e7"
+                opacity="0.4"
+              />
+              <polygon
+                points="400,0 400,240 200,180"
+                fill="#fde2e7"
+                opacity="0.4"
+              />
+            </svg>
           </div>
 
-          {/* Desain Amplop Bersegel Lilin Hati */}
-          <div className="relative my-4 flex justify-center">
-            <div
-              className={`relative w-48 h-36 sm:w-56 sm:h-40 rounded-2xl bg-gradient-to-br from-rose-100 via-pink-50 to-rose-200 border-2 border-rose-200/80 shadow-xl flex items-center justify-center transition-transform duration-500 ${
-                isAnimating ? 'scale-110 rotate-1' : 'hover:scale-105'
-              }`}
-            >
-              {/* Garis lipatan amplop */}
-              <div className="absolute inset-x-0 top-0 h-1/2 border-b border-rose-200/60 pointer-events-none" />
-
-              {/* Segel Lilin Romantis dengan Hati Berdenyut */}
-              <div className="relative z-10 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-rose-600 via-rose-500 to-pink-500 p-1 shadow-lg shadow-rose-500/40 flex items-center justify-center animate-heart-pulse">
-                <div className="w-full h-full rounded-full bg-rose-600 border-2 border-amber-200/60 flex items-center justify-center">
-                  <Mail className="w-8 h-8 text-white drop-shadow-md" />
-                </div>
-              </div>
-
-              {/* Tag pita kecil di amplop */}
-              <div className="absolute bottom-3 text-[11px] sm:text-xs text-rose-600/80 font-medium tracking-wide">
-                Sentuh untuk membuka 💌
+          {/* Segel Lilin Romantis dengan Hati Berdenyut */}
+          <div className="relative z-10 mt-14 sm:mt-18">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-rose-700 via-rose-600 to-rose-800 p-1 shadow-xl shadow-rose-900/35 flex items-center justify-center animate-heart-pulse group-hover:scale-110 transition-transform duration-300">
+              <div className="w-full h-full rounded-full border-2 border-amber-200/50 flex items-center justify-center bg-rose-600 shadow-inner">
+                <Heart className="w-8 h-8 sm:w-9 sm:h-9 fill-amber-200 text-amber-200 drop-shadow-md" />
               </div>
             </div>
           </div>
 
-          {/* Judul & Pengantar */}
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-rose-950 mt-4 mb-2 tracking-tight leading-snug">
-            Ada Sepucuk Surat Rahasia Untukmu... 💌
-          </h1>
-          <p className="text-sm sm:text-base text-rose-800/80 max-w-sm mx-auto mb-8 leading-relaxed">
-            Seseorang telah menuangkan perasaannya yang paling tulus dalam surat ini. Buka sekarang untuk mendengarkan kisahnya...
-          </p>
-
-          {/* Tombol Utama: Buka Surat (Memicu Lagu Otomatis) */}
-          <button
-            onClick={handleOpen}
-            disabled={isAnimating}
-            className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 w-full sm:w-auto min-w-[240px] rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-pink-500 text-white font-semibold text-base sm:text-lg shadow-xl shadow-rose-500/35 hover:shadow-rose-500/55 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 cursor-pointer"
-          >
-            <Heart className="w-5 h-5 fill-white text-white animate-bounce" />
-            <span>{isAnimating ? 'Membuka Surat...' : 'Buka Surat Cinta'}</span>
-            <Sparkles className="w-4 h-4 text-amber-200" />
-          </button>
+          {/* Tulisan Minimalis Elegan: "Dari Bagus untuk Sondang" */}
+          <div className="relative z-10 mb-4 sm:mb-6">
+            <h1 className="font-serif italic text-2xl sm:text-3xl text-rose-950 font-bold tracking-tight drop-shadow-sm">
+              Dari Bagus untuk Sondang
+            </h1>
+            <p className="text-xs text-rose-500 font-sans tracking-widest uppercase mt-2.5 flex items-center justify-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+              <span>Ketuk untuk membuka</span>
+              <span className="text-sm">💌</span>
+            </p>
+          </div>
         </div>
       </div>
     );
   }
 
   // =========================================================================
-  // TAMPILAN 2: SURAT TERBUKA (LAGU SUDAH BERPUTAR INDAH)
+  // TAMPILAN 2: SURAT TERBUKA (ISI PESAN DENGAN MUSIK LATAR)
   // =========================================================================
   return (
     <div className="w-full max-w-xl mx-auto px-4 py-8 animate-soft-float">
@@ -128,7 +134,7 @@ export default function IntroScreen({
         </h1>
 
         {/* Letter content */}
-        <div className="relative my-6 px-4 py-6 sm:px-6 sm:py-8 rounded-2xl bg-white/80 border border-rose-100 shadow-inner">
+        <div className="relative my-6 px-4 py-6 sm:px-6 sm:py-8 rounded-2xl bg-white/85 border border-rose-100 shadow-inner">
           <p className="text-rose-950/90 text-base sm:text-lg leading-relaxed whitespace-pre-line text-left font-serif">
             {text}
           </p>
