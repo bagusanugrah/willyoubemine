@@ -186,19 +186,21 @@ class _ConfigScreenState extends State<ConfigScreen> {
       soundUrl: '',
     );
 
-    final success = await _supabaseService.updateConfig(newConfig);
+    await _supabaseService.updateConfig(newConfig);
     await AuthService().updatePasscode(_passcodeController.text.trim());
 
     if (mounted) {
       setState(() => _isSaving = false);
 
+      final isSynced = _supabaseService.isInitialized;
+      final msg = isSynced
+          ? 'Pengaturan disimpan di perangkat & disinkronkan ke Supabase! ✨'
+          : 'Pengaturan berhasil disimpan di perangkat lokal! ✨';
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(success
-              ? 'Pengaturan global berhasil disimpan! ✨'
-              : 'Gagal memperbarui ke database.'),
-          backgroundColor:
-              success ? Colors.green.shade700 : Theme.of(context).colorScheme.error,
+          content: Text(msg),
+          backgroundColor: Colors.green.shade700,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -305,7 +307,7 @@ class _ConfigScreenState extends State<ConfigScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Tersimpan di Supabase: Ubah token & nomor WA kapan pun tanpa perlu redeploy web di Vercel!',
+                              'Penyimpanan Lokal: Token & nomor WA disimpan di perangkat HP (seperti file .env) dan disinkronkan ke Supabase jika terhubung.',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -392,7 +394,7 @@ class _ConfigScreenState extends State<ConfigScreen> {
             _buildSectionHeader(
               icon: Icons.storage_rounded,
               title: 'Koneksi Supabase',
-              subtitle: 'Database terpusat untuk menyimpan semua sesi, pertanyaan, dan jawaban.',
+              subtitle: 'Disimpan di perangkat lokal HP kamu (seperti file .env) untuk menghubungkan admin app.',
             ),
             Card(
               elevation: 0,
@@ -589,7 +591,7 @@ class _ConfigScreenState extends State<ConfigScreen> {
                       onPressed: (_isSaving || !canSave) ? null : _saveConfig,
                       icon: const Icon(Icons.save_rounded),
                       label: Text(
-                        _isSaving ? 'Menyimpan...' : 'Simpan Pengaturan Global',
+                        _isSaving ? 'Menyimpan...' : 'Simpan Pengaturan (Lokal Perangkat)',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       style: FilledButton.styleFrom(

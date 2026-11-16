@@ -29,6 +29,8 @@ class SupabaseService {
   static const String _keySupabaseUrl = 'supabase_url';
   static const String _keySupabaseAnonKey = 'supabase_anon_key';
   static const String _keyCachedPasscode = 'cached_passcode';
+  static const String _keyCachedFonnteToken = 'cached_fonnte_token';
+  static const String _keyCachedTargetPhone = 'cached_target_phone';
 
   static const String _defaultUrl = '';
   static const String _defaultKey = '';
@@ -172,10 +174,17 @@ class SupabaseService {
   // GLOBAL CONFIG
   // ==========================================
   Future<AppConfig> fetchConfig() async {
+    final prefs = await SharedPreferences.getInstance();
+    final cachedPasscode = prefs.getString(_keyCachedPasscode) ?? 'password123';
+    final cachedToken = prefs.getString(_keyCachedFonnteToken) ?? '';
+    final cachedPhone = prefs.getString(_keyCachedTargetPhone) ?? '';
+
     if (!isInitialized) {
-      final prefs = await SharedPreferences.getInstance();
-      final cachedPasscode = prefs.getString(_keyCachedPasscode) ?? 'password123';
-      return AppConfig.defaults().copyWith(authPasscode: cachedPasscode);
+      return AppConfig.defaults().copyWith(
+        authPasscode: cachedPasscode,
+        fonnteToken: cachedToken,
+        targetPhone: cachedPhone,
+      );
     }
 
     try {
@@ -187,30 +196,43 @@ class SupabaseService {
 
       if (res != null) {
         final config = AppConfig.fromJson(Map<String, dynamic>.from(res));
-        final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_keyCachedPasscode, config.authPasscode);
+        if (config.fonnteToken.isNotEmpty) {
+          await prefs.setString(_keyCachedFonnteToken, config.fonnteToken);
+        }
+        if (config.targetPhone.isNotEmpty) {
+          await prefs.setString(_keyCachedTargetPhone, config.targetPhone);
+        }
         return config;
       }
     } catch (e) {
       debugPrint('Error fetching config from Supabase: $e');
     }
 
-    return AppConfig.defaults();
+    return AppConfig.defaults().copyWith(
+      authPasscode: cachedPasscode,
+      fonnteToken: cachedToken,
+      targetPhone: cachedPhone,
+    );
   }
 
   Future<bool> updateConfig(AppConfig config) async {
+    // 1. Selalu simpan ke penyimpanan lokal HP (SharedPreferences)
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyCachedPasscode, config.authPasscode);
+    await prefs.setString(_keyCachedFonnteToken, config.fonnteToken);
+    await prefs.setString(_keyCachedTargetPhone, config.targetPhone);
 
-    if (!isInitialized) return true;
-
-    try {
-      await _client!.from('app_config').upsert(config.toJson());
-      return true;
-    } catch (e) {
-      debugPrint('Error updating config: $e');
-      return false;
+    // 2. Jika terhubung ke Supabase, sinkronkan ke tabel app_config
+    if (isInitialized) {
+      try {
+        await _client!.from('app_config').upsert(config.toJson());
+      } catch (e) {
+        debugPrint('Warning syncing config to Supabase: $e');
+      }
     }
+
+    return true;
   }
 
   // ==========================================

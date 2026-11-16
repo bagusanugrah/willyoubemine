@@ -39,7 +39,6 @@ class AppConfig {
       'auth_passcode': authPasscode,
       'fonnte_token': fonnteToken,
       'target_phone': targetPhone,
-      'sound_url': soundUrl,
       'updated_at': DateTime.now().toIso8601String(),
     };
   }
