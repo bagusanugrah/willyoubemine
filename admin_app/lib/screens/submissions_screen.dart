@@ -56,11 +56,22 @@ class _SubmissionsScreenState extends State<SubmissionsScreen> {
     }
   }
 
+  String _formatDateTime(DateTime dt) {
+    try {
+      return DateFormat('dd MMM yyyy, HH:mm', 'id_ID').format(dt);
+    } catch (_) {
+      try {
+        return DateFormat('dd MMM yyyy, HH:mm').format(dt);
+      } catch (_) {
+        return dt.toString().split('.').first;
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final dateFormat = DateFormat('dd MMM yyyy, HH:mm', 'id_ID');
 
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -120,12 +131,7 @@ class _SubmissionsScreenState extends State<SubmissionsScreen> {
           itemCount: _submissions.length,
           itemBuilder: (context, index) {
             final sub = _submissions[index];
-            String dateFormatted;
-            try {
-              dateFormatted = dateFormat.format(sub.createdAt);
-            } catch (_) {
-              dateFormatted = sub.createdAt.toString();
-            }
+            final dateFormatted = _formatDateTime(sub.createdAt);
 
             return Card(
               margin: const EdgeInsets.symmetric(vertical: 8),

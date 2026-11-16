@@ -428,33 +428,44 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
                           const SizedBox(height: 12),
 
                           if (opt.nextAction == 'question') ...[
-                            DropdownButtonFormField<String>(
-                              value: opt.targetQuestionId,
-                              decoration: const InputDecoration(
-                                labelText: 'Pilih Pertanyaan Tujuan:',
-                                border: OutlineInputBorder(),
+                            if (otherQuestions.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 8),
+                                child: Text(
+                                  'Belum ada pertanyaan lain di sesi ini untuk dijadikan tujuan percabangan.',
+                                  style: TextStyle(color: Colors.orange, fontSize: 12),
+                                ),
+                              )
+                            else
+                              DropdownButtonFormField<String>(
+                                value: otherQuestions.any((q) => q.id == opt.targetQuestionId)
+                                    ? opt.targetQuestionId
+                                    : null,
+                                decoration: const InputDecoration(
+                                  labelText: 'Pilih Pertanyaan Tujuan:',
+                                  border: OutlineInputBorder(),
+                                ),
+                                items: otherQuestions.map((q) {
+                                  return DropdownMenuItem<String>(
+                                    value: q.id,
+                                    child: Text(
+                                      '#${q.orderIndex}: ${q.questionText.length > 35 ? '${q.questionText.substring(0, 35)}...' : q.questionText}',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  );
+                                }).toList(),
+                                onChanged: (val) {
+                                  setState(() {
+                                    opt.targetQuestionId = val;
+                                  });
+                                },
+                                validator: (val) {
+                                  if (opt.nextAction == 'question' && (val == null || val.isEmpty)) {
+                                    return 'Pilih pertanyaan tujuan!';
+                                  }
+                                  return null;
+                                },
                               ),
-                              items: otherQuestions.map((q) {
-                                return DropdownMenuItem<String>(
-                                  value: q.id,
-                                  child: Text(
-                                    '#${q.orderIndex}: ${q.questionText.length > 35 ? '${q.questionText.substring(0, 35)}...' : q.questionText}',
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                );
-                              }).toList(),
-                              onChanged: (val) {
-                                setState(() {
-                                  opt.targetQuestionId = val;
-                                });
-                              },
-                              validator: (val) {
-                                if (opt.nextAction == 'question' && (val == null || val.isEmpty)) {
-                                  return 'Pilih pertanyaan tujuan!';
-                                }
-                                return null;
-                              },
-                            ),
                           ],
 
                           if (opt.nextAction == 'ending') ...[
@@ -525,27 +536,44 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
                         const SizedBox(height: 16),
 
                         if (_textNextAction == 'question') ...[
-                          DropdownButtonFormField<String>(
-                            value: _textTargetQuestionId,
-                            decoration: const InputDecoration(
-                              labelText: 'Pilih Pertanyaan Tujuan:',
-                              border: OutlineInputBorder(),
+                          if (otherQuestions.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 8),
+                              child: Text(
+                                'Belum ada pertanyaan lain di sesi ini untuk dijadikan tujuan percabangan.',
+                                style: TextStyle(color: Colors.orange, fontSize: 12),
+                              ),
+                            )
+                          else
+                            DropdownButtonFormField<String>(
+                              value: otherQuestions.any((q) => q.id == _textTargetQuestionId)
+                                  ? _textTargetQuestionId
+                                  : null,
+                              decoration: const InputDecoration(
+                                labelText: 'Pilih Pertanyaan Tujuan:',
+                                border: OutlineInputBorder(),
+                              ),
+                              items: otherQuestions.map((q) {
+                                return DropdownMenuItem<String>(
+                                  value: q.id,
+                                  child: Text(
+                                    '#${q.orderIndex}: ${q.questionText.length > 35 ? '${q.questionText.substring(0, 35)}...' : q.questionText}',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (val) {
+                                setState(() {
+                                  _textTargetQuestionId = val;
+                                });
+                              },
+                              validator: (val) {
+                                if (_textNextAction == 'question' && (val == null || val.isEmpty)) {
+                                  return 'Pilih pertanyaan tujuan!';
+                                }
+                                return null;
+                              },
                             ),
-                            items: otherQuestions.map((q) {
-                              return DropdownMenuItem<String>(
-                                value: q.id,
-                                child: Text(
-                                  '#${q.orderIndex}: ${q.questionText.length > 35 ? '${q.questionText.substring(0, 35)}...' : q.questionText}',
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              );
-                            }).toList(),
-                            onChanged: (val) {
-                              setState(() {
-                                _textTargetQuestionId = val;
-                              });
-                            },
-                          ),
                         ],
 
                         if (_textNextAction == 'ending') ...[

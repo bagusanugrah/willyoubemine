@@ -695,12 +695,23 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     );
   }
 
+  // Helper untuk formatting tanggal aman tanpa melempar exception unhandled
+  String _formatDateTime(DateTime dt) {
+    try {
+      return DateFormat('dd MMM yyyy, HH:mm', 'id_ID').format(dt);
+    } catch (_) {
+      try {
+        return DateFormat('dd MMM yyyy, HH:mm').format(dt);
+      } catch (_) {
+        return dt.toString().split('.').first;
+      }
+    }
+  }
+
   // ========================================================
   // TAB 3: JAWABAN MASUK (SUBMISSIONS KHUSUS SESI INI)
   // ========================================================
   Widget _buildSubmissionsTab(ThemeData theme, ColorScheme colorScheme) {
-    final dateFormat = DateFormat('dd MMM yyyy, HH:mm', 'id_ID');
-
     if (_submissions.isEmpty) {
       return Center(
         child: Column(
@@ -735,12 +746,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
         itemCount: _submissions.length,
         itemBuilder: (context, index) {
           final sub = _submissions[index];
-          String dateFormatted;
-          try {
-            dateFormatted = dateFormat.format(sub.createdAt);
-          } catch (_) {
-            dateFormatted = sub.createdAt.toString();
-          }
+          final dateFormatted = _formatDateTime(sub.createdAt);
 
           return Card(
             margin: const EdgeInsets.symmetric(vertical: 8),
