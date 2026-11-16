@@ -164,7 +164,10 @@ function RomanticFlow() {
       <FloatingHearts />
 
       {/* Music Player */}
-      <AudioPlayer url={session?.sound_url} />
+      <AudioPlayer
+        url={session?.sound_url}
+        isReady={step !== 'loading' && step !== 'no_session'}
+      />
 
       {/* Main Container */}
       <div className="w-full flex-1 flex items-center justify-center z-10 my-auto">
