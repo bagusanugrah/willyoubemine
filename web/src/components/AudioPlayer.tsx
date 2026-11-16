@@ -11,7 +11,7 @@ export default function AudioPlayer({ url }: AudioPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const audioSrc = url || 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-piano-112199.mp3';
+  const audioSrc = url || '/music.mp3';
 
   const togglePlay = () => {
     if (!audioRef.current) return;

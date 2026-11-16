@@ -39,7 +39,7 @@ export const defaultMockSession: AppSession = {
   allow_multiple_submissions: false,
   is_published: true,
   is_answered: false,
-  sound_url: 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-piano-112199.mp3',
+  sound_url: '/music.mp3',
 };
 
 export const defaultMockQuestions: Question[] = [

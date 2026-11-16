@@ -317,8 +317,7 @@ class SupabaseService {
         allowMultipleSubmissions: false,
         isPublished: true,
         isAnswered: false,
-        soundUrl:
-            'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-piano-112199.mp3',
+        soundUrl: '/music.mp3',
         createdAt: now.subtract(const Duration(days: 1)),
         updatedAt: now,
       ),
@@ -332,8 +331,7 @@ class SupabaseService {
         allowMultipleSubmissions: false,
         isPublished: false,
         isAnswered: false,
-        soundUrl:
-            'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-piano-112199.mp3',
+        soundUrl: '/music.mp3',
         createdAt: now.subtract(const Duration(hours: 3)),
         updatedAt: now,
       ),

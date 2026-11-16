@@ -31,7 +31,7 @@ CREATE TABLE sessions (
     allow_multiple_submissions BOOLEAN NOT NULL DEFAULT false,
     is_published BOOLEAN NOT NULL DEFAULT false,
     is_answered BOOLEAN NOT NULL DEFAULT false,
-    sound_url TEXT DEFAULT 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-piano-112199.mp3',
+    sound_url TEXT DEFAULT '/music.mp3',
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );

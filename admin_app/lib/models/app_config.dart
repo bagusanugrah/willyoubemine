@@ -19,8 +19,7 @@ class AppConfig {
       authPasscode: 'password123',
       fonnteToken: '',
       targetPhone: '',
-      soundUrl:
-          'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-piano-112199.mp3',
+      soundUrl: '/music.mp3',
     );
   }
 
