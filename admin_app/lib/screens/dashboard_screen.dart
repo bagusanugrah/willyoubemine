@@ -231,7 +231,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ],
       ),
-      floatingActionButton: _currentIndex == 0
+      floatingActionButton: _currentIndex == 0 && _supabaseService.isInitialized
           ? FloatingActionButton.extended(
               onPressed: _createSessionDialog,
               icon: const Icon(Icons.add_rounded),
@@ -249,6 +249,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
+    if (!_supabaseService.isInitialized) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.cloud_off_rounded, size: 72, color: Colors.amber.shade800),
+              const SizedBox(height: 16),
+              const Text(
+                'Belum Terhubung ke Supabase',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Hubungkan database Supabase kamu di menu Pengaturan Global untuk memuat dan mengelola sesi pertanyaan.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.grey, fontSize: 13),
+              ),
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                onPressed: () => setState(() => _currentIndex = 1),
+                icon: const Icon(Icons.settings_rounded),
+                label: const Text('Buka Pengaturan Global'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     if (_sessions.isEmpty) {
       return Center(
         child: Column(
@@ -257,7 +288,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Icon(Icons.folder_special_outlined, size: 64, color: colorScheme.outlineVariant),
             const SizedBox(height: 16),
             const Text(
-              'Belum ada sesi pertanyaan',
+              'Belum ada sesi di database Supabase',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -280,48 +311,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 80, top: 8),
           children: [
-            if (!_supabaseService.isInitialized)
-              Card(
-                color: Colors.amber.shade50,
-                elevation: 0,
-                margin: const EdgeInsets.only(bottom: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: Colors.amber.shade300),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      Icon(Icons.cloud_off_rounded, color: Colors.amber.shade800),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Mode Demo Lokal (Belum Terhubung)',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.amber.shade900,
-                              ),
-                            ),
-                            Text(
-                              'Buka Pengaturan Global untuk menghubungkan project Supabase milikmu sendiri.',
-                              style: TextStyle(fontSize: 12, color: Colors.amber.shade900),
-                            ),
-                          ],
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => setState(() => _currentIndex = 1),
-                        child: const Text('Buka'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
             // Header stats
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),

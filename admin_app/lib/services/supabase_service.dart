@@ -218,7 +218,7 @@ class SupabaseService {
   // ==========================================
   Future<List<AppSession>> fetchSessions() async {
     if (!isInitialized) {
-      return _getMockSessions();
+      return [];
     }
 
     try {
@@ -227,17 +227,12 @@ class SupabaseService {
           .select()
           .order('created_at', ascending: false);
 
-      final list = (res as List)
+      return (res as List)
           .map((item) => AppSession.fromJson(Map<String, dynamic>.from(item)))
           .toList();
-
-      if (list.isEmpty) {
-        return _getMockSessions();
-      }
-      return list;
     } catch (e) {
       debugPrint('Error fetching sessions: $e');
-      return _getMockSessions();
+      return [];
     }
   }
 
@@ -297,7 +292,7 @@ class SupabaseService {
   // ==========================================
   Future<List<Question>> fetchQuestionsBySession(String sessionId) async {
     if (!isInitialized) {
-      return _getMockQuestions(sessionId);
+      return [];
     }
 
     try {
@@ -312,7 +307,7 @@ class SupabaseService {
           .toList();
     } catch (e) {
       debugPrint('Error fetching questions for session $sessionId: $e');
-      return _getMockQuestions(sessionId);
+      return [];
     }
   }
 
@@ -396,100 +391,5 @@ class SupabaseService {
       debugPrint('Error deleting submission: $e');
       return false;
     }
-  }
-
-  // Mock sessions for offline / preview
-  List<AppSession> _getMockSessions() {
-    final now = DateTime.now();
-    return [
-      AppSession(
-        id: 'mock-session-1',
-        name: 'Nembak Dia ❤️',
-        introTitle: 'Hai Kamu yang Selalu di Hatiku... ❤️',
-        introText:
-            'Sebelum kamu jawab pertanyaan-pertanyaan ini, ada satu hal yang mau aku jujurin. Dari awal kita ketemu sampai hari ini, kamu selalu berhasil bikin hari-hariku jadi lebih berwarna. Terima kasih ya udah hadir dalam hidupku. Klik tombol di bawah untuk mulai yaa...',
-        defaultEndingText: 'Makasih banyak udah mau mengisi dengan tulus yaa :)',
-        allowMultipleSubmissions: false,
-        isPublished: true,
-        isAnswered: false,
-        soundUrl: '/music.mp3',
-        createdAt: now.subtract(const Duration(days: 1)),
-        updatedAt: now,
-      ),
-      AppSession(
-        id: 'mock-session-2',
-        name: 'Ngajak Dinner Malam Minggu 🍷✨',
-        introTitle: 'Hai Cantik... Mau Jalan Bareng Ga? 🌹',
-        introText:
-            'Weekend ini kamu ada acara ga? Aku pengen ajak kamu dinner di tempat yang spesial...',
-        defaultEndingText: 'Yeay! Nanti aku jemput jam 7 malam yaa ❤️',
-        allowMultipleSubmissions: false,
-        isPublished: false,
-        isAnswered: false,
-        soundUrl: '/music.mp3',
-        createdAt: now.subtract(const Duration(hours: 3)),
-        updatedAt: now,
-      ),
-    ];
-  }
-
-  List<Question> _getMockQuestions(String sessionId) {
-    return [
-      Question(
-        id: 'q-demo-1',
-        sessionId: sessionId,
-        orderIndex: 1,
-        questionText:
-            'Jujur ya, selama ini kamu ngerasa nyaman dan bahagia ga pas ngobrol bareng aku? 😊',
-        type: 'choice',
-        isFirst: true,
-        options: [
-          QuestionOption(
-            id: 'opt-demo-1',
-            text: 'Nyaman dan seneng banget kok! 🥰',
-            nextAction: 'question',
-            targetQuestionId: 'q-demo-2',
-          ),
-          QuestionOption(
-            id: 'opt-demo-2',
-            text: 'Biasa aja sih sebenernya hehe 🙈',
-            nextAction: 'question',
-            targetQuestionId: 'q-demo-2',
-          ),
-        ],
-      ),
-      Question(
-        id: 'q-demo-2',
-        sessionId: sessionId,
-        orderIndex: 2,
-        questionText: 'Mau ga jadi pacar aku? ❤️',
-        type: 'choice',
-        options: [
-          QuestionOption(
-            id: 'opt-demo-3',
-            text: 'Iya, aku mau jadi pacar kamu! 🥰❤️',
-            nextAction: 'ending',
-            endingText:
-                'Makasih banyak udah mau jadi pacar aku! :) Aku janji bakal selalu berusaha jadi yang terbaik buat kamu, selalu jagain kamu, dan ga bakal bikin kamu nyesel. I love you so much! ❤️✨',
-          ),
-          QuestionOption(
-            id: 'opt-demo-4',
-            text: 'Engga dulu yaa... 🥺',
-            nextAction: 'question',
-            targetQuestionId: 'q-demo-3',
-          ),
-        ],
-      ),
-      Question(
-        id: 'q-demo-3',
-        sessionId: sessionId,
-        orderIndex: 3,
-        questionText: 'Boleh tahu kenapa kamu belum bisa nerima aku? 🥺',
-        type: 'text',
-        nextAction: 'ending',
-        endingText:
-            'Ya meskipun aku sakit hati karena kamu nolak aku, tapi aku hargain keputusan kamu. Makasih ya udah jujur sama perasaan kamu, kamu tetap orang baik di mataku. Semoga kamu selalu bahagia! 😊',
-      ),
-    ];
   }
 }

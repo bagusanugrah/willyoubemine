@@ -10,19 +10,17 @@ class AuthGate extends StatefulWidget {
   State<AuthGate> createState() => _AuthGateState();
 }
 
-class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
+class _AuthGateState extends State<AuthGate> {
   final AuthService _authService = AuthService();
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _authService.addListener(_onAuthChanged);
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _authService.removeListener(_onAuthChanged);
     super.dispose();
   }
@@ -30,14 +28,6 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   void _onAuthChanged() {
     if (mounted) {
       setState(() {});
-    }
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Whenever app is paused/hidden, lock it so reopening requires passcode
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
-      _authService.lock();
     }
   }
 
