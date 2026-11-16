@@ -6,6 +6,16 @@ import '../models/session.dart';
 import '../models/question.dart';
 import '../models/submission.dart';
 
+class ConnectionTestResult {
+  final bool success;
+  final String message;
+
+  const ConnectionTestResult({
+    required this.success,
+    required this.message,
+  });
+}
+
 class SupabaseService {
   static final SupabaseService _instance = SupabaseService._internal();
   factory SupabaseService() => _instance;
@@ -86,6 +96,68 @@ class SupabaseService {
     await prefs.remove(_keySupabaseAnonKey);
     _client = null;
     _isInitialized = false;
+  }
+
+  Future<ConnectionTestResult> testConnection({
+    required String url,
+    required String anonKey,
+  }) async {
+    final cleanUrl = url.trim();
+    final cleanKey = anonKey.trim();
+
+    if (cleanUrl.isEmpty || cleanKey.isEmpty) {
+      return const ConnectionTestResult(
+        success: false,
+        message: 'URL dan Anon Key tidak boleh kosong.',
+      );
+    }
+
+    if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
+      return const ConnectionTestResult(
+        success: false,
+        message: 'Project URL harus diawali https:// (contoh: https://xyz.supabase.co)',
+      );
+    }
+
+    try {
+      final tempClient = SupabaseClient(cleanUrl, cleanKey);
+      await tempClient
+          .from('app_config')
+          .select('id')
+          .limit(1)
+          .timeout(const Duration(seconds: 10));
+
+      return const ConnectionTestResult(
+        success: true,
+        message: 'Koneksi Berhasil! Database Supabase terdeteksi dan siap digunakan. ✨',
+      );
+    } catch (e) {
+      final errStr = e.toString();
+      if (errStr.contains('relation') && errStr.contains('does not exist')) {
+        return const ConnectionTestResult(
+          success: false,
+          message:
+              'Terhubung ke Supabase, namun tabel belum dibuat! Jalankan script supabase_schema.sql di SQL Editor Supabase kamu.',
+        );
+      } else if (errStr.contains('JWT') ||
+          errStr.contains('apikey') ||
+          errStr.contains('401') ||
+          errStr.contains('403')) {
+        return const ConnectionTestResult(
+          success: false,
+          message: 'Anon Key salah atau ditolak oleh server (Error 401/403).',
+        );
+      } else if (errStr.contains('TimeoutException') || errStr.contains('timed out')) {
+        return const ConnectionTestResult(
+          success: false,
+          message: 'Koneksi time out. Pastikan Project URL benar dan koneksi internet stabil.',
+        );
+      }
+      return ConnectionTestResult(
+        success: false,
+        message: 'Gagal terhubung: $errStr',
+      );
+    }
   }
 
   Future<Map<String, String?>> getSavedCredentials() async {

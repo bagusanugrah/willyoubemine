@@ -27,6 +27,11 @@ class _ConfigScreenState extends State<ConfigScreen> {
   bool _isLoading = true;
   bool _isSaving = false;
   bool _isTestingFonnte = false;
+  bool _isTestingSupabase = false;
+  bool? _supabaseTestPassed;
+  String? _supabaseTestMessage;
+  String _lastTestedUrl = '';
+  String _lastTestedKey = '';
 
   @override
   void initState() {
@@ -37,11 +42,16 @@ class _ConfigScreenState extends State<ConfigScreen> {
     _supabaseUrlController = TextEditingController();
     _supabaseKeyController = TextEditingController();
 
+    _supabaseUrlController.addListener(_onSupabaseCredentialsChanged);
+    _supabaseKeyController.addListener(_onSupabaseCredentialsChanged);
+
     _loadData();
   }
 
   @override
   void dispose() {
+    _supabaseUrlController.removeListener(_onSupabaseCredentialsChanged);
+    _supabaseKeyController.removeListener(_onSupabaseCredentialsChanged);
     _fonnteTokenController.dispose();
     _targetPhoneController.dispose();
     _passcodeController.dispose();
@@ -50,12 +60,41 @@ class _ConfigScreenState extends State<ConfigScreen> {
     super.dispose();
   }
 
+  void _onSupabaseCredentialsChanged() {
+    final currentUrl = _supabaseUrlController.text.trim();
+    final currentKey = _supabaseKeyController.text.trim();
+
+    if (currentUrl != _lastTestedUrl || currentKey != _lastTestedKey) {
+      if (_supabaseTestPassed != false) {
+        setState(() {
+          _supabaseTestPassed = false;
+          _supabaseTestMessage =
+              'Kredensial diubah. Klik "Cek Koneksi Supabase" sebelum menyimpan.';
+        });
+      }
+    }
+  }
+
   Future<void> _loadData() async {
     setState(() => _isLoading = true);
 
     final creds = await _supabaseService.getSavedCredentials();
-    _supabaseUrlController.text = creds['url'] ?? '';
-    _supabaseKeyController.text = creds['key'] ?? '';
+    final savedUrl = creds['url'] ?? '';
+    final savedKey = creds['key'] ?? '';
+    _supabaseUrlController.text = savedUrl;
+    _supabaseKeyController.text = savedKey;
+
+    if (_supabaseService.isInitialized && savedUrl.isNotEmpty && savedKey.isNotEmpty) {
+      _supabaseTestPassed = true;
+      _supabaseTestMessage = 'Terhubung ke database Supabase.';
+      _lastTestedUrl = savedUrl;
+      _lastTestedKey = savedKey;
+    } else {
+      _supabaseTestPassed = null;
+      _supabaseTestMessage = null;
+      _lastTestedUrl = '';
+      _lastTestedKey = '';
+    }
 
     final config = await _supabaseService.fetchConfig();
     _fonnteTokenController.text = config.fonnteToken;
@@ -67,13 +106,68 @@ class _ConfigScreenState extends State<ConfigScreen> {
     }
   }
 
+  Future<void> _testSupabaseConnection() async {
+    final url = _supabaseUrlController.text.trim();
+    final key = _supabaseKeyController.text.trim();
+
+    if (url.isEmpty || key.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Masukkan Project URL dan Anon Key terlebih dahulu!'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isTestingSupabase = true;
+      _supabaseTestMessage = null;
+    });
+
+    final result = await _supabaseService.testConnection(url: url, anonKey: key);
+
+    if (mounted) {
+      setState(() {
+        _isTestingSupabase = false;
+        _supabaseTestPassed = result.success;
+        _supabaseTestMessage = result.message;
+        if (result.success) {
+          _lastTestedUrl = url;
+          _lastTestedKey = key;
+        }
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message),
+          backgroundColor:
+              result.success ? Colors.green.shade700 : Theme.of(context).colorScheme.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
   Future<void> _saveConfig() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isSaving = true);
-
     final url = _supabaseUrlController.text.trim();
     final key = _supabaseKeyController.text.trim();
+    final hasSupabaseInput = url.isNotEmpty || key.isNotEmpty;
+
+    if (hasSupabaseInput && _supabaseTestPassed != true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Koneksi Supabase belum teruji! Klik "Cek Koneksi Supabase" terlebih dahulu.'),
+          backgroundColor: Colors.orange,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isSaving = true);
 
     if (url.isNotEmpty && key.isNotEmpty) {
       await _supabaseService.connect(
@@ -372,6 +466,81 @@ class _ConfigScreenState extends State<ConfigScreen> {
                         prefixIcon: Icon(Icons.vpn_key_outlined),
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _isTestingSupabase ? null : _testSupabaseConnection,
+                            icon: _isTestingSupabase
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : const Icon(Icons.wifi_find_rounded),
+                            label: Text(
+                              _isTestingSupabase ? 'Menguji Koneksi...' : 'Cek Koneksi Supabase',
+                              style: const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_supabaseTestMessage != null) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: _supabaseTestPassed == true
+                              ? Colors.green.shade50
+                              : (_supabaseTestPassed == false
+                                  ? Colors.red.shade50
+                                  : Colors.amber.shade50),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: _supabaseTestPassed == true
+                                ? Colors.green.shade300
+                                : (_supabaseTestPassed == false
+                                    ? Colors.red.shade300
+                                    : Colors.amber.shade300),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              _supabaseTestPassed == true
+                                  ? Icons.check_circle_rounded
+                                  : (_supabaseTestPassed == false
+                                      ? Icons.error_outline_rounded
+                                      : Icons.info_outline_rounded),
+                              color: _supabaseTestPassed == true
+                                  ? Colors.green.shade700
+                                  : (_supabaseTestPassed == false
+                                      ? Colors.red.shade700
+                                      : Colors.amber.shade800),
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _supabaseTestMessage!,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: _supabaseTestPassed == true
+                                      ? Colors.green.shade900
+                                      : (_supabaseTestPassed == false
+                                          ? Colors.red.shade900
+                                          : Colors.amber.shade900),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -379,19 +548,60 @@ class _ConfigScreenState extends State<ConfigScreen> {
 
             const SizedBox(height: 32),
 
-            FilledButton.icon(
-              onPressed: _isSaving ? null : _saveConfig,
-              icon: const Icon(Icons.save_rounded),
-              label: Text(
-                _isSaving ? 'Menyimpan...' : 'Simpan Pengaturan Global',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
+            Builder(
+              builder: (ctx) {
+                final url = _supabaseUrlController.text.trim();
+                final key = _supabaseKeyController.text.trim();
+                final hasSupabaseInput = url.isNotEmpty || key.isNotEmpty;
+                final canSave = !hasSupabaseInput || _supabaseTestPassed == true;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!canSave)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.shade50,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.orange.shade300),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.lock_clock_rounded,
+                                color: Colors.orange.shade800, size: 20),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Tombol simpan terkunci: Kamu harus menguji koneksi dengan tombol "Cek Koneksi Supabase" dan berhasil terhubung terlebih dahulu.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.orange.shade900,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    FilledButton.icon(
+                      onPressed: (_isSaving || !canSave) ? null : _saveConfig,
+                      icon: const Icon(Icons.save_rounded),
+                      label: Text(
+                        _isSaving ? 'Menyimpan...' : 'Simpan Pengaturan Global',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),
