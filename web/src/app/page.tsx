@@ -59,13 +59,19 @@ function RomanticFlow() {
         setSession(currentSession);
         setQuestions(currentQuestions);
 
-        // Check if single-submission is enforced for this session
-        const isSubmittedForThisSession =
-          localStorage.getItem(`willyoubemine_submitted_${currentSession.id}`) === 'true';
+        // Cek status jawaban sesi:
+        // Jika sesi belum dijawab (atau admin baru saja menghapus riwayat jawaban di admin app):
+        // Bersihkan status tersimpan di localStorage agar user bisa mengisi ulang dari awal.
+        if (!currentSession.is_answered) {
+          localStorage.removeItem(`willyoubemine_submitted_${currentSession.id}`);
+        } else if (!currentSession.allow_multiple_submissions) {
+          const isSubmittedForThisSession =
+            localStorage.getItem(`willyoubemine_submitted_${currentSession.id}`) === 'true';
 
-        if (!currentSession.allow_multiple_submissions && isSubmittedForThisSession) {
-          setStep('already_submitted');
-          return;
+          if (isSubmittedForThisSession) {
+            setStep('already_submitted');
+            return;
+          }
         }
 
         // Determine starting question

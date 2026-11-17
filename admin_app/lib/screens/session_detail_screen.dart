@@ -65,8 +65,47 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
       setState(() {
         _questions = questions;
         _submissions = submissions;
+        // Jika seluruh submission sudah dihapus, otomatis tandai status sesi belum dijawab
+        if (submissions.isEmpty) {
+          _session = _session.copyWith(isAnswered: false);
+        }
         _isLoading = false;
       });
+    }
+  }
+
+  Future<void> _resetAnswerStatus() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reset Status Jawaban?'),
+        content: const Text(
+          'Status sesi akan diubah kembali menjadi "Belum Dijawab", sehingga halaman web bisa diakses dan diisi kembali.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Reset Status'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await _supabaseService.resetSessionAnswerStatus(_session.id);
+      setState(() {
+        _session = _session.copyWith(isAnswered: false);
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Status sesi di-reset menjadi Belum Dijawab! Web bisa diisi kembali. ✨'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
@@ -362,9 +401,25 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                     ),
                   ),
 
-                  FilledButton.tonal(
-                    onPressed: _togglePublish,
-                    child: Text(_session.isPublished ? 'Jadikan Draft' : 'Publish Web'),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      FilledButton.tonal(
+                        onPressed: _togglePublish,
+                        child: Text(_session.isPublished ? 'Jadikan Draft' : 'Publish Web'),
+                      ),
+                      if (isAnswered) ...[
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: _resetAnswerStatus,
+                          icon: const Icon(Icons.restart_alt_rounded, size: 16),
+                          label: const Text('Reset Jawaban', style: TextStyle(fontSize: 12)),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ],
               ),
@@ -801,7 +856,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                         icon: const Icon(Icons.delete_outline, size: 20),
                         color: Colors.red.shade400,
                         onPressed: () async {
-                          await _supabaseService.deleteSubmission(sub.id);
+                          await _supabaseService.deleteSubmission(sub.id, _session.id);
                           _loadData();
                         },
                         tooltip: 'Hapus log',

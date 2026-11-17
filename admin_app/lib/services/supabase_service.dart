@@ -403,14 +403,58 @@ class SupabaseService {
     }
   }
 
-  Future<bool> deleteSubmission(String id) async {
+  Future<bool> deleteSubmission(String id, [String? sessionId]) async {
     if (!isInitialized) return true;
 
     try {
+      String? targetSessionId = sessionId;
+      if (targetSessionId == null || targetSessionId.isEmpty) {
+        final sub = await _client!
+            .from('submissions')
+            .select('session_id')
+            .eq('id', id)
+            .maybeSingle();
+        if (sub != null) {
+          targetSessionId = sub['session_id'] as String?;
+        }
+      }
+
       await _client!.from('submissions').delete().eq('id', id);
+
+      // Cek apakah masih ada jawaban tersisa untuk sesi ini di database
+      if (targetSessionId != null && targetSessionId.isNotEmpty) {
+        final remaining = await _client!
+            .from('submissions')
+            .select('id')
+            .eq('session_id', targetSessionId);
+
+        if ((remaining as List).isEmpty) {
+          // Otomatis ubah status sesi menjadi Belum Dijawab
+          await _client!.from('sessions').update({
+            'is_answered': false,
+            'updated_at': DateTime.now().toIso8601String(),
+          }).eq('id', targetSessionId);
+        }
+      }
+
       return true;
     } catch (e) {
       debugPrint('Error deleting submission: $e');
+      return false;
+    }
+  }
+
+  Future<bool> resetSessionAnswerStatus(String sessionId) async {
+    if (!isInitialized) return true;
+
+    try {
+      await _client!.from('sessions').update({
+        'is_answered': false,
+        'updated_at': DateTime.now().toIso8601String(),
+      }).eq('id', sessionId);
+      return true;
+    } catch (e) {
+      debugPrint('Error resetting session answer status: $e');
       return false;
     }
   }

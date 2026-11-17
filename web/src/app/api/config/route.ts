@@ -48,6 +48,24 @@ export async function GET(req: NextRequest) {
 
     const currentSession = sessionData || defaultMockSession;
 
+    // Auto-sync: Jika session ditandai is_answered = true, tapi jawabannya sudah dihapus dari tabel submissions,
+    // kembalikan is_answered menjadi false agar web otomatis bisa diisi kembali.
+    if (currentSession && currentSession.id && currentSession.id !== defaultMockSession.id) {
+      const { data: subs } = await db
+        .from('submissions')
+        .select('id')
+        .eq('session_id', currentSession.id);
+
+      const actualCount = subs ? subs.length : 0;
+      if (currentSession.is_answered && actualCount === 0) {
+        currentSession.is_answered = false;
+        await db
+          .from('sessions')
+          .update({ is_answered: false, updated_at: new Date().toISOString() })
+          .eq('id', currentSession.id);
+      }
+    }
+
     // 3. Fetch questions belonging to this session
     const { data: questionsData, error: questionsError } = await db
       .from('questions')
