@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Heart, ShieldCheck, Sparkles } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 
 export default function AlreadySubmitted() {
   return (
@@ -15,15 +15,9 @@ export default function AlreadySubmitted() {
           Jawabanmu Sudah Diterima ❤️
         </h2>
 
-        <p className="text-rose-800 text-sm sm:text-base leading-relaxed mb-6 font-serif">
+        <p className="text-rose-800 text-sm sm:text-base leading-relaxed font-serif">
           Kamu sudah pernah mengisi pertanyaan ini sebelumnya. Untuk menjaga ketulusan dan pesan di WhatsApp, pengisian dibatasi satu kali.
         </p>
-
-        <div className="p-4 rounded-2xl bg-white/70 border border-rose-100 flex items-center justify-center gap-2 text-rose-600 text-xs sm:text-sm font-medium">
-          <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
-          <span>Terima kasih banyak atas waktu & jawaban tulusmu!</span>
-          <Sparkles className="w-4 h-4 text-amber-500" />
-        </div>
       </div>
     </div>
   );
