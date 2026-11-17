@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { Heart, Sparkles, CheckCircle, MessageCircleHeart } from 'lucide-react';
+import { Heart, CheckCircle } from 'lucide-react';
 
 interface EndingScreenProps {
   endingText: string;
@@ -70,13 +70,6 @@ export default function EndingScreen({ endingText }: EndingScreenProps) {
           <p className="text-rose-950 text-base sm:text-lg leading-relaxed whitespace-pre-line font-serif italic">
             "{endingText || 'Makasih udah mau mengisi pertanyaan ini dengan tulus :)'}"
           </p>
-        </div>
-
-        {/* Romantic Status Badge */}
-        <div className="mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-medium shadow-sm">
-          <MessageCircleHeart className="w-4 h-4 text-rose-600" />
-          <span>Notifikasi sudah meluncur ke WhatsApp dia</span>
-          <Sparkles className="w-3.5 h-3.5 text-amber-500" />
         </div>
       </div>
     </div>
