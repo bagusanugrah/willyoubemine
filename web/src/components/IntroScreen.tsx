@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Heart, Sparkles, ArrowRight, MailOpen } from 'lucide-react';
+import { Heart, Sparkles, ArrowRight, MailOpen, ShieldAlert } from 'lucide-react';
 
 interface IntroScreenProps {
   title: string;
   text: string;
+  singleSubmission?: boolean;
   onNext: () => void;
   onOpenEnvelope?: () => void;
 }
@@ -13,6 +14,7 @@ interface IntroScreenProps {
 export default function IntroScreen({
   title,
   text,
+  singleSubmission = false,
   onNext,
   onOpenEnvelope,
 }: IntroScreenProps) {
@@ -143,6 +145,24 @@ export default function IntroScreen({
             <Heart className="w-3.5 h-3.5 fill-rose-400 text-rose-400 inline" />
           </div>
         </div>
+
+        {/* Peringatan Pengisian Sekali Saja (Anti-Asal Isi) */}
+        {singleSubmission && (
+          <div className="my-5 p-4 sm:p-5 rounded-2xl bg-amber-50/95 border-2 border-amber-200/90 text-left shadow-sm flex items-start gap-3">
+            <div className="p-2 rounded-xl bg-amber-100 text-amber-800 shrink-0 mt-0.5">
+              <ShieldAlert className="w-5 h-5 text-amber-700" />
+            </div>
+            <div className="text-xs sm:text-sm text-amber-950 leading-relaxed font-sans">
+              <p className="font-bold text-amber-900 text-sm flex items-center gap-1.5 mb-1">
+                <span>Catatan Penting: Hanya Bisa Diisi 1 Kali Saja</span>
+                <span>⚠️</span>
+              </p>
+              <p className="text-amber-900/90">
+                Pertanyaan di dalam surat ini <strong>hanya bisa dijawab 1 kali</strong> dan jawabanmu akan langsung terkirim ke Bagus. Mohon diisi sendiri dengan jujur dari hati kamu yaa, jangan sampai asal dijawab atau diisikan oleh orang lain. ❤️
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Action Button: Lanjut ke pertanyaan */}
         <div className="mt-8 flex flex-col items-center">

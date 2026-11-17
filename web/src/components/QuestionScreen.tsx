@@ -2,13 +2,14 @@
 
 import React, { useState } from 'react';
 import { Question, QuestionOption } from '@/lib/types';
-import { Heart, CheckCircle2, Send, Sparkles, AlertCircle } from 'lucide-react';
+import { Heart, CheckCircle2, Send, Sparkles, AlertCircle, ShieldAlert } from 'lucide-react';
 
 interface QuestionScreenProps {
   question: Question;
   currentIndex: number;
   totalQuestions?: number;
   isSubmitting?: boolean;
+  singleSubmission?: boolean;
   onSubmit: (answerData: {
     answer: string;
     nextAction: 'question' | 'ending';
@@ -22,6 +23,7 @@ export default function QuestionScreen({
   currentIndex,
   totalQuestions,
   isSubmitting = false,
+  singleSubmission = false,
   onSubmit,
 }: QuestionScreenProps) {
   const [selectedOptionId, setSelectedOptionId] = useState<string>('');
@@ -75,9 +77,18 @@ export default function QuestionScreen({
       <div className="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden shadow-2xl transition-all duration-300">
         {/* Top Badges: Step Indicator & Heart Accent */}
         <div className="flex items-center justify-between mb-6">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100/80 border border-rose-200 text-rose-700 text-xs font-semibold tracking-wide uppercase">
-            <Sparkles className="w-3.5 h-3.5 text-rose-500" />
-            <span>Pertanyaan #{currentIndex}</span>
+          <div className="flex items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100/80 border border-rose-200 text-rose-700 text-xs font-semibold tracking-wide uppercase">
+              <Sparkles className="w-3.5 h-3.5 text-rose-500" />
+              <span>Pertanyaan #{currentIndex}</span>
+            </div>
+
+            {singleSubmission && (
+              <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
+                <span>Hanya 1x Pengisian</span>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-1 text-rose-400">
@@ -196,9 +207,16 @@ export default function QuestionScreen({
                 </>
               )}
             </button>
-            <p className="text-center text-xs text-rose-400 mt-2">
-              Jawabanmu akan langsung dikirim ke WhatsApp ❤️
-            </p>
+            {singleSubmission ? (
+              <p className="text-center text-[11px] sm:text-xs text-amber-700/90 mt-2.5 flex items-center justify-center gap-1 font-medium">
+                <span>⚠️</span>
+                <span>Hanya bisa diisi 1 kali & langsung terkirim. Pastikan ini murni jawabanmu yaa ❤️</span>
+              </p>
+            ) : (
+              <p className="text-center text-xs text-rose-400 mt-2">
+                Jawabanmu akan langsung dikirim ke WhatsApp ❤️
+              </p>
+            )}
           </div>
         </form>
       </div>

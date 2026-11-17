@@ -212,6 +212,7 @@ function RomanticFlow() {
           <IntroScreen
             title={session.intro_title || 'Hai Kamu... ❤️'}
             text={session.intro_text || 'Ada sesuatu yang mau aku omongin dari hati ke hati...'}
+            singleSubmission={!session.allow_multiple_submissions}
             onNext={handleStartQuestions}
             onOpenEnvelope={handleOpenEnvelope}
           />
@@ -222,6 +223,7 @@ function RomanticFlow() {
             question={currentQuestion}
             currentIndex={questionCount}
             isSubmitting={isSubmitting}
+            singleSubmission={!session?.allow_multiple_submissions}
             onSubmit={handleQuestionSubmit}
           />
         )}
