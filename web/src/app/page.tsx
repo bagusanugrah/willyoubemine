@@ -239,13 +239,12 @@ function RomanticFlow() {
       </div>
 
       {/* Footer with credit to GitHub repo */}
-      <footer className="z-10 py-4 px-4 text-center text-xs text-rose-500 font-sans flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2">
-        <div className="flex items-center gap-1.5">
+      <footer className="z-10 py-4 px-4 text-center text-xs text-rose-500 font-sans flex flex-col items-center justify-center gap-1.5 sm:gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 text-center leading-normal">
           <span>Dibuat dengan segenap</span>
-          <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500 inline animate-heart-pulse" />
+          <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500 inline animate-heart-pulse shrink-0" />
           <span>khusus untuk <strong className="font-semibold text-rose-700">Sondang Anjelina</strong></span>
         </div>
-        <span className="hidden sm:inline text-rose-300">•</span>
         <a
           href="https://github.com/bagusanugrah/willyoubemine"
           target="_blank"

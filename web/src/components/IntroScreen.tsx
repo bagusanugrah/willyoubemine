@@ -44,7 +44,7 @@ export default function IntroScreen({
   // =========================================================================
   if (!isOpened) {
     return (
-      <div className="w-full max-w-md mx-auto px-4 py-8 animate-soft-float">
+      <div className="w-full max-w-md mx-auto px-4 py-6 sm:py-8 animate-soft-float">
         <div
           onClick={handleOpen}
           role="button"
@@ -52,7 +52,7 @@ export default function IntroScreen({
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') handleOpen();
           }}
-          className={`relative aspect-[16/11] rounded-3xl bg-gradient-to-b from-[#fffbf5] via-[#fff5f6] to-[#fde8ec] border-2 border-rose-200/90 shadow-2xl p-6 flex flex-col justify-between items-center text-center overflow-hidden cursor-pointer group transition-all duration-500 hover:shadow-rose-500/30 hover:border-rose-300 hover:scale-[1.02] active:scale-[0.98] ${
+          className={`relative w-full min-h-[280px] sm:min-h-[310px] rounded-3xl bg-gradient-to-b from-[#fffbf5] via-[#fff5f6] to-[#fde8ec] border-2 border-rose-200/90 shadow-2xl p-5 sm:p-6 pb-6 flex flex-col justify-between items-center text-center overflow-hidden cursor-pointer group transition-all duration-500 hover:shadow-rose-500/30 hover:border-rose-300 hover:scale-[1.02] active:scale-[0.98] ${
             isAnimating ? 'scale-105 rotate-1 opacity-90' : ''
           }`}
         >
@@ -61,27 +61,27 @@ export default function IntroScreen({
           <div className="absolute -bottom-12 -right-12 w-32 h-32 bg-pink-300/30 rounded-full blur-2xl pointer-events-none" />
 
           {/* Lipatan Segitiga Amplop Bagian Atas (SVG Envelope Flap) */}
-          <div className="absolute top-0 inset-x-0 h-3/5 overflow-hidden pointer-events-none">
+          <div className="absolute top-0 inset-x-0 h-1/2 overflow-hidden pointer-events-none">
             <svg
-              viewBox="0 0 400 240"
+              viewBox="0 0 400 200"
               preserveAspectRatio="none"
               className="w-full h-full drop-shadow-md"
             >
               {/* Segitiga penutup amplop */}
               <polygon
-                points="0,0 400,0 200,180"
+                points="0,0 400,0 200,160"
                 fill="#fff1f3"
                 stroke="#fecdd3"
                 strokeWidth="2"
               />
               {/* Gradien bayangan lipatan kiri & kanan */}
               <polygon
-                points="0,0 200,180 0,240"
+                points="0,0 200,160 0,200"
                 fill="#fde2e7"
                 opacity="0.4"
               />
               <polygon
-                points="400,0 400,240 200,180"
+                points="400,0 400,200 200,160"
                 fill="#fde2e7"
                 opacity="0.4"
               />
@@ -89,20 +89,20 @@ export default function IntroScreen({
           </div>
 
           {/* Segel Lilin Romantis dengan Hati Berdenyut */}
-          <div className="relative z-10 mt-14 sm:mt-18">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-rose-700 via-rose-600 to-rose-800 p-1 shadow-xl shadow-rose-900/35 flex items-center justify-center animate-heart-pulse group-hover:scale-110 transition-transform duration-300">
+          <div className="relative z-10 mt-10 sm:mt-12 mb-3">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-rose-700 via-rose-600 to-rose-800 p-1 shadow-xl shadow-rose-900/35 flex items-center justify-center animate-heart-pulse group-hover:scale-110 transition-transform duration-300">
               <div className="w-full h-full rounded-full border-2 border-amber-200/50 flex items-center justify-center bg-rose-600 shadow-inner">
-                <Heart className="w-8 h-8 sm:w-9 sm:h-9 fill-amber-200 text-amber-200 drop-shadow-md" />
+                <Heart className="w-7 h-7 sm:w-8 sm:h-8 fill-amber-200 text-amber-200 drop-shadow-md" />
               </div>
             </div>
           </div>
 
           {/* Tulisan Minimalis Elegan: "Dari Bagus untuk Sondang" */}
-          <div className="relative z-10 mb-4 sm:mb-6">
-            <h1 className="font-serif italic text-2xl sm:text-3xl text-rose-950 font-bold tracking-tight drop-shadow-sm">
+          <div className="relative z-10 mb-2 px-2 flex flex-col items-center">
+            <h1 className="font-serif italic text-xl sm:text-2xl md:text-3xl text-rose-950 font-bold tracking-tight drop-shadow-sm leading-snug">
               Dari Bagus untuk Sondang
             </h1>
-            <p className="text-xs text-rose-500 font-sans tracking-widest uppercase mt-2.5 flex items-center justify-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+            <p className="text-xs sm:text-sm text-rose-500 font-sans tracking-wider uppercase mt-2 flex items-center justify-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
               <span>Ketuk untuk membuka</span>
               <span className="text-sm">💌</span>
             </p>
