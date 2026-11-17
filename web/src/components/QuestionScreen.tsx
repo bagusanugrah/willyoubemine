@@ -2,7 +2,16 @@
 
 import React, { useState } from 'react';
 import { Question, QuestionOption } from '@/lib/types';
-import { Heart, CheckCircle2, Send, Sparkles, AlertCircle, ShieldAlert } from 'lucide-react';
+import {
+  Heart,
+  CheckCircle2,
+  Send,
+  Sparkles,
+  AlertCircle,
+  ShieldAlert,
+  MailOpen,
+  RotateCcw,
+} from 'lucide-react';
 
 interface QuestionScreenProps {
   question: Question;
@@ -10,6 +19,7 @@ interface QuestionScreenProps {
   totalQuestions?: number;
   isSubmitting?: boolean;
   singleSubmission?: boolean;
+  onBackToIntro?: () => void;
   onSubmit: (answerData: {
     answer: string;
     nextAction: 'question' | 'ending';
@@ -24,6 +34,7 @@ export default function QuestionScreen({
   totalQuestions,
   isSubmitting = false,
   singleSubmission = false,
+  onBackToIntro,
   onSubmit,
 }: QuestionScreenProps) {
   const [selectedOptionId, setSelectedOptionId] = useState<string>('');
@@ -75,6 +86,27 @@ export default function QuestionScreen({
   return (
     <div className="w-full max-w-xl mx-auto px-4 py-6">
       <div className="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden shadow-2xl transition-all duration-300">
+        {/* Tombol Kembali Baca Teks Surat & Info Refresh Halaman */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-6 pb-4 border-b border-rose-100/80">
+          {onBackToIntro ? (
+            <button
+              type="button"
+              onClick={onBackToIntro}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100/80 text-rose-800 hover:text-rose-950 border border-rose-200 text-xs font-semibold shadow-sm transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer w-fit"
+            >
+              <MailOpen className="w-4 h-4 text-rose-600" />
+              <span>Kembali Baca Teks Surat 💌</span>
+            </button>
+          ) : (
+            <div />
+          )}
+
+          <div className="flex items-center gap-1.5 text-[11px] text-rose-400 font-sans italic">
+            <RotateCcw className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+            <span>Refresh halaman untuk baca ulang dari awal</span>
+          </div>
+        </div>
+
         {/* Top Badges: Step Indicator & Heart Accent */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">

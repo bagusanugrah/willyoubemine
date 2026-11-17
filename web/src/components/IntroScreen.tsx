@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Heart, Sparkles, ArrowRight, MailOpen, ShieldAlert } from 'lucide-react';
+import { Heart, Sparkles, ArrowRight, MailOpen, ShieldAlert, RotateCcw } from 'lucide-react';
 
 interface IntroScreenProps {
   title: string;
   text: string;
   singleSubmission?: boolean;
+  defaultOpened?: boolean;
+  hasStartedQuestions?: boolean;
   onNext: () => void;
   onOpenEnvelope?: () => void;
 }
@@ -15,10 +17,12 @@ export default function IntroScreen({
   title,
   text,
   singleSubmission = false,
+  defaultOpened = false,
+  hasStartedQuestions = false,
   onNext,
   onOpenEnvelope,
 }: IntroScreenProps) {
-  const [isOpened, setIsOpened] = useState(false);
+  const [isOpened, setIsOpened] = useState(defaultOpened);
   const [isAnimating, setIsAnimating] = useState(false);
 
   const handleOpen = () => {
@@ -160,6 +164,10 @@ export default function IntroScreen({
               <p className="text-amber-900/90">
                 Pertanyaan di dalam surat ini <strong>hanya bisa dijawab 1 kali</strong> dan jawabanmu akan langsung terkirim ke Bagus. Mohon diisi sendiri dengan jujur dari hati kamu yaa, jangan sampai asal dijawab atau diisikan oleh orang lain. ❤️
               </p>
+              <div className="mt-2.5 pt-2 border-t border-amber-200/60 text-[11px] sm:text-xs text-amber-800/90 flex items-center gap-1.5">
+                <RotateCcw className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                <span>Jika belum selesai membaca atau terlanjur tertekan lanjut, kamu bisa me-refresh halaman kapan saja atau menekan tombol &quot;Kembali Baca Surat&quot; di halaman pertanyaan.</span>
+              </div>
             </div>
           </div>
         )}
@@ -170,7 +178,7 @@ export default function IntroScreen({
             onClick={onNext}
             className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 w-full sm:w-auto min-w-[220px] rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-pink-500 text-white font-semibold text-base sm:text-lg shadow-xl shadow-rose-500/30 hover:shadow-rose-500/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 cursor-pointer"
           >
-            <span>Mulai Pertanyaan</span>
+            <span>{hasStartedQuestions ? 'Lanjut Menjawab Pertanyaan' : 'Mulai Pertanyaan'}</span>
             <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
           </button>
           <p className="text-xs text-rose-400/80 mt-3 flex items-center gap-1">

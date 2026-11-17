@@ -26,6 +26,7 @@ function RomanticFlow() {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [questionCount, setQuestionCount] = useState<number>(1);
   const [clientSessionId, setClientSessionId] = useState<string>('');
+  const [isEnvelopeOpened, setIsEnvelopeOpened] = useState<boolean>(false);
   const audioPlayerRef = useRef<AudioPlayerRef | null>(null);
 
   const handleOpenEnvelope = () => {
@@ -213,8 +214,13 @@ function RomanticFlow() {
             title={session.intro_title || 'Hai Kamu... ❤️'}
             text={session.intro_text || 'Ada sesuatu yang mau aku omongin dari hati ke hati...'}
             singleSubmission={!session.allow_multiple_submissions}
+            defaultOpened={isEnvelopeOpened}
+            hasStartedQuestions={answers.length > 0}
             onNext={handleStartQuestions}
-            onOpenEnvelope={handleOpenEnvelope}
+            onOpenEnvelope={() => {
+              setIsEnvelopeOpened(true);
+              handleOpenEnvelope();
+            }}
           />
         )}
 
@@ -224,6 +230,7 @@ function RomanticFlow() {
             currentIndex={questionCount}
             isSubmitting={isSubmitting}
             singleSubmission={!session?.allow_multiple_submissions}
+            onBackToIntro={() => setStep('intro')}
             onSubmit={handleQuestionSubmit}
           />
         )}
