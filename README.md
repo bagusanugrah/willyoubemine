@@ -186,4 +186,4 @@ File APK debug siap pakai juga telah tersedia di:
 
 ## 🌹 Pesan Spesial
 
-> *"Dari jutaan baris kode di dunia, tidak ada yang seindah senyumanmu. Projek ini adalah bukti ketulusan hati sang developer yang dipersembahkan spesial untuk Sondang Anjelina."* ❤️
+> *"Dari jutaan baris kode di dunia, tidak ada yang seindah senyumanmu". Projek ini adalah bukti ketulusan hati sang developer yang dipersembahkan spesial untuk Sondang Anjelina.* ❤️
