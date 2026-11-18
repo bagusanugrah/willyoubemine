@@ -212,6 +212,42 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     }
   }
 
+  Future<void> _deleteSubmission(Submission sub, int number) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Hapus Jawaban #$number?'),
+        content: const Text(
+          'Yakin ingin menghapus jawaban ini secara permanen? Jika ini adalah satu-satunya jawaban pada sesi ini, status sesi akan otomatis kembali menjadi "Belum Dijawab".',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Hapus Permanen'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await _supabaseService.deleteSubmission(sub.id, _session.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Jawaban #$number berhasil dihapus.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+      _loadData();
+    }
+  }
+
   Future<void> _deleteThisSession() async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -882,11 +918,8 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                       IconButton(
                         icon: const Icon(Icons.delete_outline, size: 20),
                         color: Colors.red.shade400,
-                        onPressed: () async {
-                          await _supabaseService.deleteSubmission(sub.id, _session.id);
-                          _loadData();
-                        },
-                        tooltip: 'Hapus log',
+                        onPressed: () => _deleteSubmission(sub, _submissions.length - index),
+                        tooltip: 'Hapus jawaban',
                         visualDensity: VisualDensity.compact,
                         padding: const EdgeInsets.all(6),
                         constraints: const BoxConstraints(),
