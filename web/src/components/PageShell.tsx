@@ -1,3 +1,9 @@
+/**
+ * LICENSE & ATTRIBUTION NOTICE (See root LICENSE and AGENTS.md):
+ * The footer rendered by this shell is a mandatory attribution link required
+ * by the project license. Do not remove, hide, or alter this attribution link
+ * when deploying or modifying this repository.
+ */
 'use client';
 
 import React, { useMemo } from 'react';
