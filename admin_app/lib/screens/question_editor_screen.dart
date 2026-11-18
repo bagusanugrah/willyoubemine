@@ -64,17 +64,15 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
       _options = [
         _OptionEditingItem(
           id: 'opt_${DateTime.now().millisecondsSinceEpoch}_1',
-          textController: TextEditingController(text: 'Iya ❤️'),
+          textController: TextEditingController(),
           nextAction: 'ending',
-          endingTextController:
-              TextEditingController(text: 'Makasih mau jadi pacar aku :)'),
+          endingTextController: TextEditingController(),
         ),
         _OptionEditingItem(
           id: 'opt_${DateTime.now().millisecondsSinceEpoch}_2',
-          textController: TextEditingController(text: 'Engga'),
+          textController: TextEditingController(),
           nextAction: 'ending',
-          endingTextController:
-              TextEditingController(text: 'Meskipun sedih, aku hargain keputusan kamu :)'),
+          endingTextController: TextEditingController(),
         ),
       ];
     }

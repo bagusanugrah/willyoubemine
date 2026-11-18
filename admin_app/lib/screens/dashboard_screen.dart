@@ -454,11 +454,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         const SizedBox(height: 6),
 
                         Text(
-                          sess.introText.length > 80
-                              ? '${sess.introText.substring(0, 80)}...'
-                              : sess.introText,
+                          sess.introText.trim().isEmpty
+                              ? 'Belum ada isi surat pembuka...'
+                              : (sess.introText.length > 80
+                                  ? '${sess.introText.substring(0, 80)}...'
+                                  : sess.introText),
                           style: TextStyle(
                             fontSize: 13,
+                            fontStyle: sess.introText.trim().isEmpty ? FontStyle.italic : FontStyle.normal,
                             color: colorScheme.onSurfaceVariant,
                           ),
                         ),

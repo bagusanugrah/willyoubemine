@@ -44,11 +44,9 @@ class AppSession {
     return AppSession(
       id: '',
       name: name,
-      introTitle: introTitle ?? 'Hai Kamu yang Selalu di Hatiku... ❤️',
-      introText: introText ??
-          'Sebelum kamu jawab pertanyaan-pertanyaan ini, ada satu hal yang mau aku jujurin. Dari awal kita ketemu sampai hari ini, kamu selalu berhasil bikin hari-hariku jadi lebih berwarna. Terima kasih ya udah hadir dalam hidupku. Klik tombol di bawah untuk mulai yaa...',
-      defaultEndingText:
-          defaultEndingText ?? 'Makasih banyak udah mau mengisi dengan tulus yaa :)',
+      introTitle: introTitle ?? '',
+      introText: introText ?? '',
+      defaultEndingText: defaultEndingText ?? '',
       allowMultipleSubmissions: allowMultipleSubmissions,
       isPublished: isPublished,
       isAnswered: false,
@@ -63,7 +61,7 @@ class AppSession {
     return AppSession(
       id: json['id'] as String? ?? '',
       name: json['name'] as String? ?? 'Sesi Tanpa Nama',
-      introTitle: json['intro_title'] as String? ?? 'Hai Kamu... ❤️',
+      introTitle: json['intro_title'] as String? ?? '',
       introText: json['intro_text'] as String? ?? '',
       defaultEndingText: json['default_ending_text'] as String? ?? '',
       allowMultipleSubmissions: json['allow_multiple_submissions'] as bool? ?? false,
