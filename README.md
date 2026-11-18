@@ -3,63 +3,70 @@
 > ### 💌 Dedicated with Love to Sondang Anjelina
 > **Alasan projek ini dibuat oleh sang developer adalah khusus untuk Sondang Anjelina, crush dan wanita pujaan hati sang developer.** Setiap baris kode, animasi hati yang berdetak, dan kata-kata di dalamnya dirangkai setulus hati untuk mengungkapkan perasaan cinta terdalam kepadanya. ❤️✨
 
-Aplikasi web romantis (**Next.js 16 + Tailwind CSS**) siap deploy ke Vercel dengan notifikasi otomatis ke WhatsApp via **Fonnte**, serta **Aplikasi Android Admin (Flutter + Material Design 3)** untuk membuat dan mengelola banyak paket **Sesi Pertanyaan** (misal: Sesi Nembak Pacar, Sesi Dinner Anniversary, Sesi Lamaran Nikah), lengkap dengan status jawaban, teks intro/akhir, logika percabangan, toggle anti-spam, dan kode keamanan, semuanya tersimpan rapi di **Supabase**.
+Aplikasi web romantis (**Next.js 16 + Tailwind CSS**) siap deploy ke Vercel dengan notifikasi otomatis ke WhatsApp via **Fonnte**, serta **Aplikasi Android Admin (Flutter + Material Design 3)** untuk membuat dan mengelola banyak paket **Sesi Pertanyaan** (misal: Sesi Nembak Pacar, Sesi Dinner Anniversary, Sesi Lamaran Nikah), lengkap dengan amplop surat interaktif, musik latar, riwayat surat kenangan, status jawaban, logika percabangan, proteksi anti-spam, dan layar kunci autentikasi — semuanya tersinkronisasi rapi dengan **Supabase**.
 
 ---
 
-## 🌟 Fitur Utama & Konsep Sesi (Campaigns)
+## 🌟 Fitur Utama
 
 ### 1. Sistem Berbasis Sesi (Multi-Campaigns)
-- **Paket Sesi Fleksibel**: Kamu bisa membuat banyak sesi berbeda sesuai momen perjalanan cintamu:
-  1. *Sesi 1:* **Nembak Dia ❤️** (Pertanyaan "Mau ga jadi pacar aku?")
+- **Paket Sesi Fleksibel**: Buat banyak sesi berbeda sesuai momen perjalanan cintamu:
+  1. *Sesi 1:* **Nembak Dia ❤️** (Pertanyaan *"Mau ga jadi pacar aku?"*)
   2. *Sesi 2:* **Ngajak Dinner Malam Minggu 🍷✨** (Pertanyaan pilihan tempat & waktu dinner)
   3. *Sesi 3:* **Will You Marry Me? 💍** (Pertanyaan melamar untuk menikah)
-- **Setiap Sesi Memiliki Konfigurasi Mandiri**:
+- **Konfigurasi Mandiri per Sesi**:
   - Nama Sesi.
-  - Teks Pembuka / Surat Cinta (`intro_title` & `intro_text`) yang dibaca si dia sebelum menjawab.
+  - Surat Pembuka (`intro_title` & `intro_text`) yang dibaca si dia sebelum menjawab.
   - Pesan Akhir Default (`default_ending_text`).
-  - Toggle Anti-Spam: Pilihan apakah sesi ini hanya bisa diisi sekali atau berkali-kali.
-  - Paket Pertanyaan khusus untuk sesi tersebut beserta alur percabangannya.
-  - Riwayat Jawaban khusus untuk sesi tersebut.
-- **Tombol Publish ke Web**:
-  - Kamu bisa memilih sesi mana yang sedang aktif tayang di halaman utama web (`is_published = true`).
-  - Cukup 1 klik tombol **"Publish ke Web"** di aplikasi Android, maka sesi itulah yang langsung muncul di web pacarmu.
-- **Indikator Status Jawaban Sesi**:
-  - Di setiap sesi terdapat label jelas: **`SUDAH DIJAWAB ❤️`** atau **`BELUM DIJAWAB`**.
-  - Jika sudah dijawab, rincian jawaban si cewe tersimpan dan ditampilkan langsung di dalam sesi tersebut serta otomatis dikirim ke WhatsApp kamu.
+  - Toggle **Batasi Hanya 1 Kali Isi (Anti-Spam WA)**.
+  - Daftar pertanyaan khusus beserta alur percabangan (*branching logic*).
+  - Riwayat jawaban masuk khusus untuk sesi tersebut.
+- **Publish Instan & Auto-Fallback**:
+  - Cukup 1 klik tombol **"Publish ke Web"** di aplikasi Android untuk menentukan sesi yang tayang di halaman utama web (`is_published = true`).
+  - Jika sesi yang sedang tayang dihapus, sistem otomatis mem-publish sesi terbaru yang tersisa di daftar draft agar halaman web tidak pernah kosong.
+- **Indikator Status & Reset Jawaban**:
+  - Setiap sesi menampilkan badge status **`TAYANG DI WEB` / `DRAFT`** serta **`SUDAH DIJAWAB ❤️` / `BELUM DIJAWAB`**.
+  - Menghapus seluruh jawaban pada suatu sesi (atau menekan tombol **Reset Jawaban**) otomatis mengembalikan status sesi ke **`BELUM DIJAWAB`** sehingga web bisa diisi kembali.
 
 ---
 
 ### 2. Web Romantis (Next.js 16 + Tailwind CSS)
-- **Tampilan Sangat Romantis & Responsif**: Palet warna soft rose, blush pink & crimson, efek glassmorphism, partikel hati melayang (*floating hearts*), serta animasi detak jantung.
-- **Musik Latar Romantis (Audio Player)**: Pemutar lagu romantis lofi/piano dengan toggle putar/jeda yang manis.
-- **1 Pertanyaan Per Halaman**: Tampilan fokus satu halaman per pertanyaan dengan tombol submit yang selalu tersedia untuk lanjut.
-- **Percabangan Alur Fleksibel (Branching Logic)**:
+- **Amplop Surat Cinta Interaktif**:
+  - Halaman pembuka berbentuk amplop surat minimalis dengan segel lilin hati berdenyut bertuliskan *"Dari Bagus untuk Sondang"*.
+  - Saat amplop diketuk, animasi membuka surat berjalan mulus sekaligus langsung menyalakan musik latar.
+- **Musik Latar Romantis + Tombol Mute/Unmute**:
+  - Memutar audio lokal (`/music.mp3`) secara otomatis saat surat dibuka, dengan tombol **Mute / Unmute** melayang di pojok kanan atas sehingga nyaman diatur tanpa mengubah volume HP.
+- **1 Pertanyaan Per Halaman & Percabangan Alur (*Branching Logic*)**:
   - Mendukung tipe **Pilihan Ganda** (*Multiple Choice*) dan **Isian Bebas** (*Text Input*).
-  - Setiap pilihan dapat diarahkan ke pertanyaan tertentu atau langsung ke halaman akhir dengan pesan khusus.
-  - *Contoh Alur*:
-    - Pertanyaan: *"Mau ga jadi pacar aku? ❤️"*
-    - Jika pilih **"Iya"** ➔ Langsung diarahkan ke Halaman Akhir: *"Makasih banyak udah mau jadi pacar aku! :)"* + kembang api konfeti (*confetti celebration*).
-    - Jika pilih **"Engga"** ➔ Lanjut ke pertanyaan berikutnya: *"Boleh tahu kenapa kamu belum bisa nerima aku?"* (isian teks) ➔ Setelah submit, diarahkan ke Halaman Akhir: *"Ya meskipun aku sakit hati karena kamu nolak aku, tapi aku hargain keputusan kamu."*
-- **Kirim Otomatis ke WhatsApp via Fonnte**: Setiap jawaban yang disubmit langsung dikirim ke WhatsApp kamu dengan mencantumkan nama sesi yang dijawab.
-- **Fitur Anti-Spam Sekali Isi**: Jika toggle di sesi tersebut diaktifkan, si cewe hanya bisa mengisi satu kali, mencegah spam pesan berulang ke WhatsApp.
+  - Setiap pilihan dapat diarahkan ke pertanyaan lanjutan tertentu atau langsung ke halaman akhir (*Ending Screen*) dengan pesan penutup kustom + animasi konfeti (*confetti celebration*).
+  - Dilengkapi tombol **"Kembali Baca Teks Surat 💌"** dan keterangan *refresh halaman* di setiap kartu pertanyaan agar si dia bisa membaca ulang isi surat kapan saja sebelum menjawab.
+- **Peringatan & Mode Kenangan untuk Sesi Sekali Isi**:
+  - Sebelum dijawab, sesi sekali isi menampilkan kotak **"Catatan Penting: Hanya Bisa Diisi 1 Kali Saja"** dan badge **`Hanya 1x Isi`** agar tidak asal dijawab oleh orang lain.
+  - Setelah dijawab dan halaman di-refresh (atau dibuka dari perangkat lain), amplop awal dan isi surat **tetap bisa dibuka dan dibaca kapan saja**, menampilkan **Pesan Penutup Untukmu ❤️** (respon kamu atas jawabannya) dan badge **`Sudah Dijawab ❤️`**, sementara tombol mulai pertanyaan & catatan penting otomatis disembunyikan.
+- **Riwayat Surat Sebelumnya (*Letter History*) dengan Privasi Terjaga**:
+  - Saat kamu mem-publish sesi baru, surat-surat lama yang sudah dijawab dan belum dihapus otomatis tersimpan di tombol **Riwayat Surat** di pojok kiri atas.
+  - **Privasi 100% terjaga**: Riwayat hanya menampilkan teks surat lama dan pesan penutup dari developer — jawaban privasi si dia tidak pernah dikirim ke publik maupun ditampilkan di riwayat.
+  - Jika tidak ada surat lama yang sudah dijawab (atau sesi lama sudah dihapus), tombol riwayat tidak ditampilkan sama sekali sehingga web tampil bersih seperti surat baru.
+- **Notifikasi Otomatis ke WhatsApp via Fonnte**:
+  - Setiap jawaban yang masuk langsung diteruskan ke WhatsApp kamu lengkap dengan nama sesi dan rincian jawabannya.
 
 ---
 
 ### 3. Aplikasi Android Admin (Flutter + Material Design 3)
-- **Desain Modern Material 3**: UI modern, responsif untuk smartphone, foldable, hingga tablet.
-- **Layar Kunci Autentikasi (Passcode Gate)**:
-  - Setiap kali aplikasi dibuka atau kembali dari background, wajib memasukkan kode autentikasi.
-  - Kode bawaan (*default*): `password123`.
-  - Kode dapat diubah kapan saja di menu Pengaturan Global.
-- **Kelola Sesi dengan Mudah**:
-  - Tambah sesi baru dengan 1 klik (misal: "Ngajak Dinner", "Lamaran Nikah").
-  - Publish sesi ke web secara instan.
-  - Lihat status apakah sesi sudah dijawab oleh si cewe atau belum.
-  - Buka sesi untuk melihat rincian jawaban yang telah dia berikan.
-- **Pengaturan WhatsApp Fonnte & Test Connection**:
-  - Masukkan Token Fonnte dan Nomor WhatsApp tujuan di Pengaturan Global.
-  - Dilengkapi tombol test untuk langsung mencoba mengirim pesan test ke nomor WhatsApp kamu.
+- **Desain Modern Material 3 & Responsif**: Tampilan rapi untuk berbagai ukuran layar HP hingga tablet, lengkap dengan dukungan Dark Mode.
+- **Keamanan Layar Kunci Autentikasi (*Passcode Gate*)**:
+  - Wajib memasukkan kode autentikasi saat aplikasi pertama kali dijalankan (*cold start*) atau saat dikunci manual lewat ikon gembok di pojok kanan atas.
+  - Pindah aplikasi sebentar ke latar belakang (misalnya untuk copy-paste URL/Key dari browser) tidak akan mengunci ulang atau menghapus form yang sedang diisi.
+  - Kode bawaan (*default*): **`password123`** *(tidak ditampilkan di layar aplikasi demi keamanan; segera ubah di menu Pengaturan Global)*.
+- **Penyimpanan Pengaturan Lokal (Seperti `.env` di Perangkat)**:
+  - Kredensial **Supabase Project URL**, **Supabase Anon Key**, **Kode Autentikasi**, **Token Fonnte**, dan **Nomor WA Target** tersimpan aman di penyimpanan lokal HP (`SharedPreferences`) dan tidak pernah di-commit ke GitHub.
+  - Siapa pun yang meng-install APK akan menghubungkan aplikasinya ke proyek Supabase milik mereka sendiri.
+- **Validasi Cek Koneksi Supabase**:
+  - Tombol simpan pengaturan terkunci sebelum koneksi diuji melalui tombol **"Cek Koneksi Supabase"** dan dinyatakan berhasil terhubung.
+- **Perlindungan Pop-up Konfirmasi Hapus**:
+  - Dilengkapi dialog konfirmasi sebelum menghapus sesi, pertanyaan, maupun jawaban masuk agar data penting tidak terhapus secara tidak sengaja.
+- **Pengaturan WhatsApp Fonnte & Test Kirim**:
+  - Token Fonnte dan nomor WA tujuan tersimpan lokal sekaligus tersinkronisasi ke tabel `app_config` Supabase (agar dapat dibaca langsung oleh backend web Vercel tanpa perlu redeploy), lengkap dengan tombol **Test Kirim Notifikasi WhatsApp**.
 
 ---
 
@@ -67,40 +74,42 @@ Aplikasi web romantis (**Next.js 16 + Tailwind CSS**) siap deploy ke Vercel deng
 
 ```text
 willyoubemine/
-├── supabase_schema.sql         # Skrip database SQL lengkap (sessions, questions, submissions, app_config)
-├── web/                        # Frontend Web Romantis (Next.js 16 + Tailwind CSS)
+├── supabase_schema.sql              # Skrip database SQL lengkap (sessions, questions, submissions, app_config)
+├── web/                             # Frontend Web Romantis (Next.js 16 + Tailwind CSS)
+│   ├── public/
+│   │   └── music.mp3                # Musik latar romantis
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── api/
-│   │   │   │   ├── config/route.ts  # Endpoint config & sesi aktif
-│   │   │   │   └── submit/route.ts  # Endpoint simpan jawaban per sesi & notif WA Fonnte
+│   │   │   │   ├── config/route.ts  # Endpoint sesi aktif, auto-fallback, respon akhir & riwayat surat
+│   │   │   │   └── submit/route.ts  # Endpoint simpan jawaban, proteksi anti-spam & notif WA Fonnte
 │   │   │   ├── globals.css          # Styling romantis, glassmorphism, animasi hati
-│   │   │   ├── layout.tsx           # Layout & Metadata romantis
-│   │   │   └── page.tsx             # Flow utama (Intro -> Pertanyaan -> Percabangan -> Akhir)
+│   │   │   ├── layout.tsx           # Layout & Metadata ("Will you be mine?")
+│   │   │   └── page.tsx             # Flow utama (Amplop -> Surat -> Pertanyaan -> Akhir + Riwayat)
 │   │   ├── components/
 │   │   │   ├── FloatingHearts.tsx   # Animasi partikel hati melayang
-│   │   │   ├── AudioPlayer.tsx      # Pemutar musik romantis
-│   │   │   ├── IntroScreen.tsx      # Surat cinta pembuka sesi
-│   │   │   ├── QuestionScreen.tsx   # Kartu pertanyaan per halaman
-│   │   │   ├── EndingScreen.tsx     # Layar akhir + konfeti perayaan
-│   │   │   └── AlreadySubmitted.tsx # Layar proteksi anti-spam per sesi
+│   │   │   ├── AudioPlayer.tsx      # Pemutar musik otomatis dengan tombol Mute/Unmute
+│   │   │   ├── IntroScreen.tsx      # Amplop surat interaktif, surat pembuka & mode sudah dijawab
+│   │   │   ├── QuestionScreen.tsx   # Kartu pertanyaan, badge 1x isi & tombol kembali baca surat
+│   │   │   ├── EndingScreen.tsx     # Layar penutup romantis + konfeti perayaan
+│   │   │   └── LetterHistoryModal.tsx # Modal pembaca riwayat surat sebelumnya (privasi terjaga)
 │   │   └── lib/
-│   │       ├── types.ts             # Definisi TypeScript
-│   │       ├── supabase.ts          # Client database Supabase & mock data
+│   │       ├── types.ts             # Definisi TypeScript (AppSession, Question, HistoryLetter, dll.)
+│   │       ├── supabase.ts          # Client database Supabase
 │   │       └── fonnte.ts            # Modul integrasi Fonnte WhatsApp
 │   └── .env.example
-├── admin_app/                  # Aplikasi Android Admin (Flutter Material 3)
+├── admin_app/                       # Aplikasi Android Admin (Flutter Material 3)
 │   ├── lib/
-│   │   ├── main.dart                # Entry point, Theme Material 3 Rose
+│   │   ├── main.dart                # Entry point, init intl id_ID, Theme Material 3 & ErrorWidget
 │   │   ├── models/                  # AppSession, Question, Submission, AppConfig
 │   │   ├── services/                # SupabaseService, AuthService, FonnteService
 │   │   ├── screens/
-│   │   │   ├── auth_gate.dart       # Gatekeeper keamanan app lifecycle
-│   │   │   ├── passcode_screen.dart # Layar pembuka kode rahasia
-│   │   │   ├── dashboard_screen.dart# Daftar Sesi & tombol buat sesi baru
-│   │   │   ├── session_detail_screen.dart # Detail sesi: Pengaturan, Pertanyaan, & Jawaban Masuk
-│   │   │   ├── question_editor_screen.dart# Editor pertanyaan & branching dalam sesi
-│   │   │   └── config_screen.dart   # Pengaturan global: Fonnte WA, Passcode, Supabase
+│   │   │   ├── auth_gate.dart       # Gatekeeper autentikasi cold-start & kunci manual
+│   │   │   ├── passcode_screen.dart # Layar pembuka kode rahasia (tanpa bocoran kode default)
+│   │   │   ├── dashboard_screen.dart# Daftar Sesi, status tayang/jawaban & tombol buat sesi
+│   │   │   ├── session_detail_screen.dart # Detail sesi: Pengaturan, Pertanyaan, Jawaban & Reset
+│   │   │   ├── question_editor_screen.dart# Editor pertanyaan & percabangan alur
+│   │   │   └── config_screen.dart   # Pengaturan lokal: Fonnte WA, Passcode, Cek Koneksi Supabase
 │   │   └── widgets/
 │   │       └── responsive_layout.dart
 │   └── pubspec.yaml
@@ -117,15 +126,15 @@ willyoubemine/
 3. Buka file `supabase_schema.sql`, salin seluruh isinya, tempel ke SQL Editor Supabase, lalu klik **Run**.
 4. Pergi ke **Project Settings > API**, salin:
    - **Project URL** (contoh: `https://abcdefghijklmnop.supabase.co`)
-   - **anon / public key** (contoh: `eyJhbGciOiJIUzI1Ni...`)
+   - **anon / public key** (contoh: `eyJhbGciOiJIUzI1Ni...` atau `sb_publishable_...`)
 
 ---
 
 ### Langkah 2: Setup Akun Fonnte (WhatsApp Gateway)
 1. Buka [https://fonnte.com](https://fonnte.com) dan daftar akun gratis.
-2. Di dashboard Fonnte, scan QR Code menggunakan WhatsApp di HP kamu untuk menghubungkan bot.
+2. Di dashboard Fonnte, scan QR Code menggunakan WhatsApp di HP kamu untuk menghubungkan perangkat.
 3. Salin **Token Fonnte** kamu.
-4. Buka aplikasi Android, masuk ke tab **Pengaturan Global**, tempel token dan nomor WA kamu, lalu klik **Test Kirim Notifikasi WhatsApp Sekarang** untuk memastikan pesan langsung masuk ke WhatsApp kamu!
+4. Masukkan Token Fonnte dan nomor WA tujuan di tab **Pengaturan Global** pada aplikasi Android, lalu klik **Test Kirim Notifikasi WhatsApp Sekarang** untuk memastikan pesan langsung masuk ke WhatsApp kamu.
 
 ---
 
@@ -144,43 +153,49 @@ Buka browser di `http://localhost:3000`.
 1. Push repositori ini ke GitHub kamu.
 2. Buka [https://vercel.com](https://vercel.com) > **Add New Project** > Impor repositori GitHub kamu.
 3. Di bagian **Root Directory**, pilih folder `web`.
-4. Di bagian **Environment Variables**, cukup masukkan:
+4. Di bagian **Environment Variables**, masukkan:
    - `NEXT_PUBLIC_SUPABASE_URL` = URL Supabase kamu
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = Anon key Supabase kamu
-   *(💡 Token Fonnte & Nomor WhatsApp tidak perlu di-hardcode di Vercel, karena tersimpan terpusat di database Supabase dan bisa kamu ubah-ubah kapan saja langsung dari aplikasi Android)*.
+   *(💡 Token Fonnte & Nomor WhatsApp tidak perlu di-hardcode di Vercel karena tersinkronisasi di tabel `app_config` Supabase dan bisa diubah kapan saja langsung dari aplikasi Android)*.
 5. Klik **Deploy**!
 
 ---
 
-### Langkah 4: Menjalankan Aplikasi Android Admin (Flutter)
+### Langkah 4: Menjalankan & Build Aplikasi Android Admin (Flutter)
 
 ```bash
 cd admin_app
 flutter pub get
 flutter run
 ```
-Atau jika ingin membuat file APK rilis:
+Untuk membuat file APK rilis siap install di HP Android:
 ```bash
+cd admin_app
 flutter build apk --release
 ```
-File APK debug siap pakai juga telah tersedia di:
-`admin_app/build/app/outputs/flutter-apk/app-debug.apk`.
+Hasil build APK rilis tersimpan di:
+`admin_app/build/app/outputs/flutter-apk/app-release.apk`.
 
 ---
 
-## 💡 Cara Pakai Sistem Sesi di Aplikasi Android:
+## 💡 Cara Pakai Aplikasi Android Admin
 
-1. **Buka Aplikasi**: Masukkan kode autentikasi: **`password123`**.
-2. **Lihat Daftar Sesi**: Kamu akan melihat daftar sesi (contoh: *"Nembak Dia ❤️"* dan *"Ngajak Dinner Malam Minggu 🍷"*).
-3. **Pilih Sesi yang Tayang di Web**: Cukup klik tombol **Publish ke Web** pada sesi yang ingin kamu tayangkan hari ini.
-4. **Buat Sesi Baru Kapan Saja**:
-   - Klik tombol **Buat Sesi Baru** (+).
-   - Masukkan nama sesi (misal: *"Will You Marry Me? 💍"*).
-   - Buka sesi tersebut untuk menulis surat pembuka, menambah pertanyaan pilihan ganda/isian dengan percabangan alur, dan mengatur toggle sekali isi.
-5. **Cek Jawaban Si Dia**:
-   - Setiap sesi memiliki badge **`SUDAH DIJAWAB ❤️`** atau **`BELUM DIJAWAB`**.
-   - Buka sesi dan pilih tab **Jawaban Masuk** untuk membaca seluruh jawaban yang dia pilih/ketik, lengkap dengan tanggal dan jam pengisian!
-   - Di saat yang sama, salinan jawaban lengkap juga langsung meluncur ke WhatsApp kamu via Fonnte.
+1. **Buka Aplikasi**: Masukkan kode autentikasi bawaan **`password123`**.
+2. **Hubungkan Supabase (Pengaturan Global)**:
+   - Masuk ke tab **Pengaturan Global**.
+   - Masukkan **Supabase Project URL** dan **Supabase Anon Key** milikmu.
+   - Klik **"Cek Koneksi Supabase"** hingga muncul notifikasi koneksi berhasil.
+   - Isi **Token Fonnte**, **Nomor WhatsApp Target**, serta ganti **Kode Autentikasi Admin** sesuai keinginanmu.
+   - Klik **"Simpan Pengaturan (Lokal Perangkat)"**.
+3. **Kelola & Publish Sesi**:
+   - Masuk ke tab **Sesi Pertanyaan** untuk melihat seluruh sesi yang tersinkronisasi dari Supabase.
+   - Klik **Buat Sesi Baru (+)** untuk membuat momen baru (misal: *"Ngajak Dinner"*, *"Will You Marry Me? 💍"*).
+   - Klik **Buka & Kelola Sesi** untuk menulis surat pembuka, menambah/mengedit pertanyaan & percabangan, serta mengatur toggle **Batasi Hanya 1 Kali Isi**.
+   - Klik **Publish ke Web** pada sesi yang ingin kamu tayangkan saat ini (sesi lama yang sudah dijawab otomatis masuk ke menu **Riwayat Surat** di web selama tidak kamu hapus).
+4. **Pantau & Kelola Jawaban Masuk**:
+   - Buka sesi lalu pilih tab **Jawaban Masuk** untuk membaca rincian jawaban si dia lengkap dengan tanggal & jam pengisian.
+   - Salinan jawaban juga otomatis masuk ke WhatsApp kamu via Fonnte.
+   - Jika ingin mengulang pengisian suatu sesi, hapus jawabannya (dengan pop-up konfirmasi) atau klik tombol **Reset Jawaban**.
 
 ---
 
