@@ -7,7 +7,6 @@ import AudioPlayer, { AudioPlayerRef } from '@/components/AudioPlayer';
 import IntroScreen from '@/components/IntroScreen';
 import QuestionScreen from '@/components/QuestionScreen';
 import EndingScreen from '@/components/EndingScreen';
-import AlreadySubmitted from '@/components/AlreadySubmitted';
 import { AppSession, Question, AnswerItem } from '@/lib/types';
 import { Heart, Sparkles, ExternalLink } from 'lucide-react';
 
@@ -20,13 +19,14 @@ function RomanticFlow() {
   const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
   const [answers, setAnswers] = useState<AnswerItem[]>([]);
   const [step, setStep] = useState<
-    'loading' | 'intro' | 'question' | 'ending' | 'already_submitted' | 'no_session'
+    'loading' | 'intro' | 'question' | 'ending' | 'no_session'
   >('loading');
   const [finalEndingText, setFinalEndingText] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [questionCount, setQuestionCount] = useState<number>(1);
   const [clientSessionId, setClientSessionId] = useState<string>('');
   const [isEnvelopeOpened, setIsEnvelopeOpened] = useState<boolean>(false);
+  const [isAlreadyAnswered, setIsAlreadyAnswered] = useState<boolean>(false);
   const audioPlayerRef = useRef<AudioPlayerRef | null>(null);
 
   const handleOpenEnvelope = () => {
@@ -63,16 +63,22 @@ function RomanticFlow() {
         // Cek status jawaban sesi:
         // Jika sesi belum dijawab (atau admin baru saja menghapus riwayat jawaban di admin app):
         // Bersihkan status tersimpan di localStorage agar user bisa mengisi ulang dari awal.
-        if (!currentSession.is_answered) {
-          localStorage.removeItem(`willyoubemine_submitted_${currentSession.id}`);
-        } else if (!currentSession.allow_multiple_submissions) {
-          const isSubmittedForThisSession =
-            localStorage.getItem(`willyoubemine_submitted_${currentSession.id}`) === 'true';
+        const isSubmittedLocally =
+          localStorage.getItem(`willyoubemine_submitted_${currentSession.id}`) === 'true';
 
-          if (isSubmittedForThisSession) {
-            setStep('already_submitted');
-            return;
-          }
+        if (!currentSession.is_answered && !data.is_mock) {
+          localStorage.removeItem(`willyoubemine_submitted_${currentSession.id}`);
+          setIsAlreadyAnswered(false);
+        } else if (
+          !currentSession.allow_multiple_submissions &&
+          (currentSession.is_answered || isSubmittedLocally)
+        ) {
+          // Untuk sesi sekali isi yang sudah dijawab:
+          // Tetap tampilkan animasi surat awal & isi surat agar bisa dibaca & dipamerkan kapan saja,
+          // tanpa tombol mulai pertanyaan maupun catatan penting (diganti keterangan sudah dijawab).
+          setIsAlreadyAnswered(true);
+        } else {
+          setIsAlreadyAnswered(false);
         }
 
         // Determine starting question
@@ -93,6 +99,7 @@ function RomanticFlow() {
   }, [requestedSessionId]);
 
   const handleStartQuestions = () => {
+    if (isAlreadyAnswered) return;
     if (!currentQuestion && questions.length > 0) {
       setCurrentQuestion(questions[0]);
     }
@@ -207,13 +214,12 @@ function RomanticFlow() {
           </div>
         )}
 
-        {step === 'already_submitted' && <AlreadySubmitted />}
-
         {step === 'intro' && session && (
           <IntroScreen
             title={session.intro_title || 'Hai Kamu... ❤️'}
             text={session.intro_text || 'Ada sesuatu yang mau aku omongin dari hati ke hati...'}
             singleSubmission={!session.allow_multiple_submissions}
+            isAlreadyAnswered={isAlreadyAnswered}
             defaultOpened={isEnvelopeOpened}
             hasStartedQuestions={answers.length > 0}
             onNext={handleStartQuestions}

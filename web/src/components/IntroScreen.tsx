@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Heart, Sparkles, ArrowRight, MailOpen, ShieldAlert, RotateCcw } from 'lucide-react';
+import { Heart, Sparkles, ArrowRight, MailOpen, ShieldAlert, RotateCcw, CheckCircle2 } from 'lucide-react';
 
 interface IntroScreenProps {
   title: string;
   text: string;
   singleSubmission?: boolean;
+  isAlreadyAnswered?: boolean;
   defaultOpened?: boolean;
   hasStartedQuestions?: boolean;
   onNext: () => void;
@@ -17,6 +18,7 @@ export default function IntroScreen({
   title,
   text,
   singleSubmission = false,
+  isAlreadyAnswered = false,
   defaultOpened = false,
   hasStartedQuestions = false,
   onNext,
@@ -150,42 +152,56 @@ export default function IntroScreen({
           </div>
         </div>
 
-        {/* Peringatan Pengisian Sekali Saja (Anti-Asal Isi) */}
-        {singleSubmission && (
-          <div className="my-5 p-4 sm:p-5 rounded-2xl bg-amber-50/95 border-2 border-amber-200/90 text-left shadow-sm flex items-start gap-3">
-            <div className="p-2 rounded-xl bg-amber-100 text-amber-800 shrink-0 mt-0.5">
-              <ShieldAlert className="w-5 h-5 text-amber-700" />
+        {isAlreadyAnswered ? (
+          <div className="mt-8 p-5 rounded-2xl bg-rose-50/90 border border-rose-200/80 flex flex-col items-center justify-center gap-2 text-center shadow-sm">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100/90 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold shadow-xs">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Sudah Dijawab ❤️</span>
             </div>
-            <div className="text-xs sm:text-sm text-amber-950 leading-relaxed font-sans">
-              <p className="font-bold text-amber-900 text-sm flex items-center gap-1.5 mb-1">
-                <span>Catatan Penting: Hanya Bisa Diisi 1 Kali Saja</span>
-                <span>⚠️</span>
-              </p>
-              <p className="text-amber-900/90">
-                Pertanyaan di dalam surat ini <strong>hanya bisa dijawab 1 kali</strong> dan jawabanmu akan langsung terkirim ke Bagus. Mohon diisi sendiri dengan jujur dari hati kamu yaa, jangan sampai asal dijawab atau diisikan oleh orang lain. ❤️
-              </p>
-              <div className="mt-2.5 pt-2 border-t border-amber-200/60 text-[11px] sm:text-xs text-amber-800/90 flex items-center gap-1.5">
-                <RotateCcw className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                <span>Jika belum selesai membaca atau terlanjur tertekan lanjut, kamu bisa me-refresh halaman kapan saja atau menekan tombol &quot;Kembali Baca Surat&quot; di halaman pertanyaan.</span>
-              </div>
-            </div>
+            <p className="text-xs sm:text-sm text-rose-800/85 font-sans leading-relaxed max-w-sm mt-1">
+              Pertanyaan pada surat ini sudah dijawab. Kamu tetap bisa membuka dan membaca surat ini kapan saja. ✨
+            </p>
           </div>
-        )}
+        ) : (
+          <>
+            {/* Peringatan Pengisian Sekali Saja (Anti-Asal Isi) */}
+            {singleSubmission && (
+              <div className="my-5 p-4 sm:p-5 rounded-2xl bg-amber-50/95 border-2 border-amber-200/90 text-left shadow-sm flex items-start gap-3">
+                <div className="p-2 rounded-xl bg-amber-100 text-amber-800 shrink-0 mt-0.5">
+                  <ShieldAlert className="w-5 h-5 text-amber-700" />
+                </div>
+                <div className="text-xs sm:text-sm text-amber-950 leading-relaxed font-sans">
+                  <p className="font-bold text-amber-900 text-sm flex items-center gap-1.5 mb-1">
+                    <span>Catatan Penting: Hanya Bisa Diisi 1 Kali Saja</span>
+                    <span>⚠️</span>
+                  </p>
+                  <p className="text-amber-900/90">
+                    Pertanyaan di dalam surat ini <strong>hanya bisa dijawab 1 kali</strong> dan jawabanmu akan langsung terkirim ke Bagus. Mohon diisi sendiri dengan jujur dari hati kamu yaa, jangan sampai asal dijawab atau diisikan oleh orang lain. ❤️
+                  </p>
+                  <div className="mt-2.5 pt-2 border-t border-amber-200/60 text-[11px] sm:text-xs text-amber-800/90 flex items-center gap-1.5">
+                    <RotateCcw className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                    <span>Jika belum selesai membaca atau terlanjur tertekan lanjut, kamu bisa me-refresh halaman kapan saja atau menekan tombol &quot;Kembali Baca Surat&quot; di halaman pertanyaan.</span>
+                  </div>
+                </div>
+              </div>
+            )}
 
-        {/* Action Button: Lanjut ke pertanyaan */}
-        <div className="mt-8 flex flex-col items-center">
-          <button
-            onClick={onNext}
-            className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 w-full sm:w-auto min-w-[220px] rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-pink-500 text-white font-semibold text-base sm:text-lg shadow-xl shadow-rose-500/30 hover:shadow-rose-500/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 cursor-pointer"
-          >
-            <span>{hasStartedQuestions ? 'Lanjut Menjawab Pertanyaan' : 'Mulai Pertanyaan'}</span>
-            <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
-          </button>
-          <p className="text-xs text-rose-400/80 mt-3 flex items-center gap-1">
-            <Heart className="w-3 h-3 fill-rose-300 text-rose-300" />
-            <span>Jawab dengan jujur dari hati kamu yaa</span>
-          </p>
-        </div>
+            {/* Action Button: Lanjut ke pertanyaan */}
+            <div className="mt-8 flex flex-col items-center">
+              <button
+                onClick={onNext}
+                className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 w-full sm:w-auto min-w-[220px] rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-pink-500 text-white font-semibold text-base sm:text-lg shadow-xl shadow-rose-500/30 hover:shadow-rose-500/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 cursor-pointer"
+              >
+                <span>{hasStartedQuestions ? 'Lanjut Menjawab Pertanyaan' : 'Mulai Pertanyaan'}</span>
+                <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
+              </button>
+              <p className="text-xs text-rose-400/80 mt-3 flex items-center gap-1">
+                <Heart className="w-3 h-3 fill-rose-300 text-rose-300" />
+                <span>Jawab dengan jujur dari hati kamu yaa</span>
+              </p>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

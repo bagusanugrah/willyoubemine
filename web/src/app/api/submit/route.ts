@@ -49,15 +49,14 @@ export async function POST(req: Request) {
         }
 
         // Cek anti-spam per sesi jika allow_multiple_submissions = false
-        if (!allowMultiple && client_session_id) {
+        if (!allowMultiple) {
           const { data: existingSubmissions } = await db
             .from('submissions')
             .select('id')
             .eq('session_id', session_id)
-            .eq('client_session_id', client_session_id)
             .limit(1);
 
-          if (existingSubmissions && existingSubmissions.length > 0) {
+          if ((existingSubmissions && existingSubmissions.length > 0) || sessionData?.is_answered) {
             return NextResponse.json(
               { error: 'Sesi ini hanya boleh diisi satu kali untuk mencegah spam.' },
               { status: 403 }
