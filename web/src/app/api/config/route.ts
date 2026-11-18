@@ -42,19 +42,52 @@ export async function GET(req: NextRequest) {
       sessionQuery = sessionQuery.eq('is_published', true).order('updated_at', { ascending: false });
     }
 
-    const { data: sessionData, error: sessionError } = await sessionQuery.limit(1).maybeSingle();
+    let { data: sessionData, error: sessionError } = await sessionQuery.limit(1).maybeSingle();
 
     if (sessionError) {
       console.warn('Error fetching session:', sessionError.message);
     }
 
-    const currentSession = sessionData || defaultMockSession;
+    // Auto-fallback: Jika tidak ada sesi yang berstatus is_published = true
+    // (misalnya sesi yang sedang publish baru saja dihapus),
+    // otomatis ambil sesi terbaru dari daftar draft dan jadikan is_published = true!
+    if (!sessionData && !requestedSessionId) {
+      const { data: latestDraft } = await db
+        .from('sessions')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (latestDraft) {
+        sessionData = { ...latestDraft, is_published: true };
+        await db
+          .from('sessions')
+          .update({ is_published: true, updated_at: new Date().toISOString() })
+          .eq('id', latestDraft.id);
+      }
+    }
+
+    // Jika benar-benar belum ada sesi sama sekali di database Supabase, tampilkan state 'no_session'
+    if (!sessionData) {
+      return NextResponse.json({
+        config: globalConfig || defaultMockConfig,
+        session: null,
+        questions: [],
+        answered_ending_text: '',
+        history: [],
+        is_mock: false,
+      });
+    }
+
+    const currentSession = sessionData;
 
     // Auto-sync & ambil respon akhir (tanpa mengirim jawaban privasi user):
     // Jika session ditandai is_answered = true, tapi jawabannya sudah dihapus dari tabel submissions,
     // kembalikan is_answered menjadi false agar web otomatis bisa diisi kembali.
+    // Sebaliknya jika ada submission di DB tapi is_answered = false, sinkronkan jadi true.
     let answeredEndingText = '';
-    if (currentSession && currentSession.id && currentSession.id !== defaultMockSession.id) {
+    if (currentSession && currentSession.id) {
       const { data: subs } = await db
         .from('submissions')
         .select('id, final_ending_text, created_at')
@@ -64,8 +97,14 @@ export async function GET(req: NextRequest) {
       const actualCount = subs ? subs.length : 0;
       if (actualCount > 0) {
         answeredEndingText = subs?.[0]?.final_ending_text || '';
-      }
-      if (currentSession.is_answered && actualCount === 0) {
+        if (!currentSession.is_answered) {
+          currentSession.is_answered = true;
+          await db
+            .from('sessions')
+            .update({ is_answered: true, updated_at: new Date().toISOString() })
+            .eq('id', currentSession.id);
+        }
+      } else if (currentSession.is_answered && actualCount === 0) {
         currentSession.is_answered = false;
         await db
           .from('sessions')

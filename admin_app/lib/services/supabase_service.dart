@@ -287,6 +287,32 @@ class SupabaseService {
 
     try {
       await _client!.from('sessions').delete().eq('id', id);
+
+      // Cek apakah masih ada sesi lain yang sedang tayang (is_published = true)
+      final published = await _client!
+          .from('sessions')
+          .select('id')
+          .eq('is_published', true)
+          .limit(1);
+
+      if ((published as List).isEmpty) {
+        // Jika sesi yang baru dihapus adalah satu-satunya yang publish,
+        // otomatis publish sesi terbaru yang masih tersisa di draft!
+        final latestRemaining = await _client!
+            .from('sessions')
+            .select('id')
+            .order('created_at', ascending: false)
+            .limit(1);
+
+        if ((latestRemaining as List).isNotEmpty) {
+          final latestId = latestRemaining.first['id'] as String;
+          await _client!.from('sessions').update({
+            'is_published': true,
+            'updated_at': DateTime.now().toIso8601String(),
+          }).eq('id', latestId);
+        }
+      }
+
       return true;
     } catch (e) {
       debugPrint('Error deleting session: $e');
