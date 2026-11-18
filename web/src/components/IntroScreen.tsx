@@ -24,6 +24,7 @@ interface IntroScreenProps {
   recipientName?: string;
   singleSubmission?: boolean;
   isAlreadyAnswered?: boolean;
+  hasQuestions?: boolean;
   requiresAccessKey?: boolean;
   isKeyVerified?: boolean;
   onVerifyKey?: (key: string) => Promise<{ valid: boolean; error?: string }>;
@@ -41,6 +42,7 @@ export default function IntroScreen({
   recipientName = 'Sondang',
   singleSubmission = false,
   isAlreadyAnswered = false,
+  hasQuestions = true,
   requiresAccessKey = false,
   isKeyVerified = false,
   onVerifyKey,
@@ -198,7 +200,11 @@ export default function IntroScreen({
         </h1>
 
         {/* Letter content */}
-        <div className="relative my-6 px-4 py-6 sm:px-6 sm:py-8 rounded-2xl bg-white/85 border border-rose-100 shadow-inner">
+        <div
+          className={`relative mt-6 ${
+            !isAlreadyAnswered && !hasQuestions ? 'mb-1' : 'mb-6'
+          } px-4 py-6 sm:px-6 sm:py-8 rounded-2xl bg-white/85 border border-rose-100 shadow-inner`}
+        >
           <p className="text-rose-950/90 text-base sm:text-lg leading-relaxed whitespace-pre-line text-left font-serif">
             {text}
           </p>
@@ -224,7 +230,7 @@ export default function IntroScreen({
               <ProtectedAnswersViewer sessionId={sessionId} />
             )}
           </div>
-        ) : (
+        ) : hasQuestions ? (
           <>
             {/* Peringatan Pengisian Sekali Saja (Anti-Asal Isi) */}
             {singleSubmission && (
@@ -337,7 +343,7 @@ export default function IntroScreen({
               </p>
             </div>
           </>
-        )}
+        ) : null}
       </div>
     </div>
   );

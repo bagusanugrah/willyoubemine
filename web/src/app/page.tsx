@@ -139,18 +139,10 @@ function RomanticFlow() {
   };
 
   const handleStartQuestions = () => {
-    if (isAlreadyAnswered) return;
+    if (isAlreadyAnswered || questions.length === 0) return;
     if (session?.requires_access_key && !verifiedAccessKeyRef.current) return;
     if (!currentQuestion && questions.length > 0) {
       setCurrentQuestion(questions[0]);
-    }
-    if (questions.length === 0) {
-      // If session has no questions yet, show ending directly
-      setFinalEndingText(
-        session?.default_ending_text || 'Terima kasih sudah membaca pesan ini dengan tulus ❤️'
-      );
-      setStep('ending');
-      return;
     }
     setStep('question');
   };
@@ -289,6 +281,7 @@ function RomanticFlow() {
             recipientName={recipientName}
             singleSubmission={!session.allow_multiple_submissions}
             isAlreadyAnswered={isAlreadyAnswered}
+            hasQuestions={questions.length > 0}
             requiresAccessKey={Boolean(session.requires_access_key)}
             isKeyVerified={Boolean(verifiedAccessKey)}
             onVerifyKey={handleVerifyKey}

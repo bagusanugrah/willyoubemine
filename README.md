@@ -35,6 +35,7 @@ Aplikasi web romantis (**Next.js 16 + Tailwind CSS**) siap deploy ke Vercel deng
 - **Amplop Surat Cinta Interaktif**:
   - Halaman pembuka berbentuk amplop surat minimalis dengan segel lilin hati berdenyut bertuliskan *"Dari ... untuk ..."* yang dapat dikustomisasi kapan saja melalui Pengaturan Global di Aplikasi Admin (default database: *Bagus* & *Sondang*).
   - Saat amplop diketuk, animasi membuka surat berjalan mulus sekaligus langsung menyalakan musik latar.
+  - **Mode Surat Saja (Tanpa Pertanyaan)**: Jika sesi yang dipublish belum memiliki pertanyaan sama sekali, halaman otomatis tampil bersih sebagai surat romantis saja — tanpa peringatan sekali isi, input kunci akses, maupun tombol **"Mulai Pertanyaan"**.
 - **Musik Latar Romantis + Tombol Mute/Unmute**:
   - Memutar audio lokal (`/music.mp3`) secara otomatis saat surat dibuka, dengan tombol **Mute / Unmute** melayang di pojok kanan atas sehingga nyaman diatur tanpa mengubah volume HP.
 - **1 Pertanyaan Per Halaman & Percabangan Alur (*Branching Logic*)**:
