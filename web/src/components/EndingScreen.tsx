@@ -39,8 +39,8 @@ export default function EndingScreen({ endingText }: EndingScreenProps) {
   }, []);
 
   return (
-    <div className="w-full max-w-xl mx-auto px-4 py-8 animate-soft-float">
-      <div className="glass-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden shadow-2xl">
+    <div className="w-full max-w-xl mx-auto px-0 sm:px-4 py-2 sm:py-4 animate-soft-float">
+      <div className="glass-card rounded-3xl p-5 sm:p-8 md:p-10 text-center relative overflow-hidden shadow-2xl">
         {/* Glow circles */}
         <div className="absolute -top-10 -left-10 w-36 h-36 bg-rose-300/40 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-10 -right-10 w-36 h-36 bg-pink-400/30 rounded-full blur-3xl pointer-events-none" />

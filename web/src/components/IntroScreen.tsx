@@ -128,8 +128,8 @@ export default function IntroScreen({
   // TAMPILAN 2: SURAT TERBUKA (ISI PESAN DENGAN MUSIK LATAR)
   // =========================================================================
   return (
-    <div className="w-full max-w-xl mx-auto px-4 py-8 animate-soft-float">
-      <div className="glass-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden shadow-2xl transition-all duration-500">
+    <div className="w-full max-w-xl mx-auto px-0 sm:px-4 py-2 sm:py-4 animate-soft-float">
+      <div className="glass-card rounded-3xl p-5 sm:p-8 md:p-10 text-center relative overflow-hidden shadow-2xl transition-all duration-500">
         {/* Decorative corner glows */}
         <div className="absolute -top-12 -left-12 w-32 h-32 bg-rose-200/50 rounded-full blur-2xl pointer-events-none" />
         <div className="absolute -bottom-12 -right-12 w-32 h-32 bg-pink-300/40 rounded-full blur-2xl pointer-events-none" />

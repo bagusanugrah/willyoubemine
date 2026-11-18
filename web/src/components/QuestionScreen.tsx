@@ -84,17 +84,17 @@ export default function QuestionScreen({
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto px-4 py-6">
-      <div className="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden shadow-2xl transition-all duration-300">
+    <div className="w-full max-w-xl mx-auto px-0 sm:px-4 py-2 sm:py-4">
+      <div className="glass-card rounded-3xl p-5 sm:p-8 md:p-10 relative overflow-hidden shadow-2xl transition-all duration-300">
         {/* Tombol Kembali Baca Teks Surat & Info Refresh Halaman */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-6 pb-4 border-b border-rose-100/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-rose-100/80">
           {onBackToIntro ? (
             <button
               type="button"
               onClick={onBackToIntro}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100/80 text-rose-800 hover:text-rose-950 border border-rose-200 text-xs font-semibold shadow-sm transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer w-fit"
             >
-              <MailOpen className="w-4 h-4 text-rose-600" />
+              <MailOpen className="w-4 h-4 text-rose-600 shrink-0" />
               <span>Kembali Baca Teks Surat 💌</span>
             </button>
           ) : (
@@ -108,22 +108,22 @@ export default function QuestionScreen({
         </div>
 
         {/* Top Badges: Step Indicator & Heart Accent */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100/80 border border-rose-200 text-rose-700 text-xs font-semibold tracking-wide uppercase">
-              <Sparkles className="w-3.5 h-3.5 text-rose-500" />
+        <div className="flex items-center justify-between gap-2 mb-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100/80 border border-rose-200 text-rose-700 text-[11px] sm:text-xs font-semibold tracking-wide uppercase whitespace-nowrap">
+              <Sparkles className="w-3.5 h-3.5 text-rose-500 shrink-0" />
               <span>Pertanyaan #{currentIndex}</span>
             </div>
 
             {singleSubmission && (
-              <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
-                <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
-                <span>Hanya 1x Pengisian</span>
+              <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold whitespace-nowrap">
+                <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>Hanya 1x Isi</span>
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-1 text-rose-400">
+          <div className="flex items-center text-rose-400 shrink-0">
             <Heart className="w-4 h-4 fill-rose-500 text-rose-500 animate-heart-pulse" />
           </div>
         </div>
@@ -240,9 +240,8 @@ export default function QuestionScreen({
               )}
             </button>
             {singleSubmission ? (
-              <p className="text-center text-[11px] sm:text-xs text-amber-700/90 mt-2.5 flex items-center justify-center gap-1 font-medium">
-                <span>⚠️</span>
-                <span>Hanya bisa diisi 1 kali & langsung terkirim. Pastikan ini murni jawabanmu yaa ❤️</span>
+              <p className="text-center text-[11px] sm:text-xs text-amber-700/90 mt-2.5 font-medium leading-relaxed">
+                ⚠️ Hanya bisa diisi 1 kali &amp; langsung terkirim. Pastikan ini murni jawabanmu yaa ❤️
               </p>
             ) : (
               <p className="text-center text-xs text-rose-400 mt-2">

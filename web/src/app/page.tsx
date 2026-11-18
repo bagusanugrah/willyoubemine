@@ -186,7 +186,7 @@ function RomanticFlow() {
   };
 
   return (
-    <main className="relative min-h-screen flex flex-col justify-between items-center p-4 sm:p-6 md:p-8">
+    <main className="relative min-h-screen flex flex-col justify-between items-center pt-16 pb-6 px-4 sm:pt-20 sm:pb-8 sm:px-6 md:px-8">
       {/* Floating Hearts Animation */}
       <FloatingHearts />
 
