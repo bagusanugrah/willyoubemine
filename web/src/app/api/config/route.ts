@@ -24,12 +24,24 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    // 1. Fetch global app config
+    // 1. Fetch global app config (hanya kirim nama pengirim & penerima yang aman ke publik)
     const { data: globalConfig } = await db
       .from('app_config')
-      .select('id, auth_passcode, fonnte_token, target_phone')
+      .select('*')
       .eq('id', 1)
       .maybeSingle();
+
+    const safeConfig = {
+      id: globalConfig?.id ?? 1,
+      sender_name:
+        typeof globalConfig?.sender_name === 'string' && globalConfig.sender_name.trim()
+          ? globalConfig.sender_name.trim()
+          : 'Bagus',
+      recipient_name:
+        typeof globalConfig?.recipient_name === 'string' && globalConfig.recipient_name.trim()
+          ? globalConfig.recipient_name.trim()
+          : 'Sondang',
+    };
 
     // 2. Fetch Session:
     // If specific session requested, load it.
@@ -71,7 +83,7 @@ export async function GET(req: NextRequest) {
     // Jika benar-benar belum ada sesi sama sekali di database Supabase, tampilkan state 'no_session'
     if (!sessionData) {
       return NextResponse.json({
-        config: globalConfig || defaultMockConfig,
+        config: safeConfig,
         session: null,
         questions: [],
         answered_ending_text: '',
@@ -197,7 +209,7 @@ export async function GET(req: NextRequest) {
     delete safeSession.access_key;
 
     return NextResponse.json({
-      config: globalConfig || defaultMockConfig,
+      config: safeConfig,
       session: safeSession,
       questions: questions,
       answered_ending_text: answeredEndingText,

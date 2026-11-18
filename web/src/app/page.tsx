@@ -29,6 +29,8 @@ function RomanticFlow() {
   const [isEnvelopeOpened, setIsEnvelopeOpened] = useState<boolean>(false);
   const [isAlreadyAnswered, setIsAlreadyAnswered] = useState<boolean>(false);
   const [answeredEndingText, setAnsweredEndingText] = useState<string>('');
+  const [senderName, setSenderName] = useState<string>('Bagus');
+  const [recipientName, setRecipientName] = useState<string>('Sondang');
   const [verifiedAccessKey, setVerifiedAccessKey] = useState<string>('');
   const verifiedAccessKeyRef = useRef<string>('');
   const [history, setHistory] = useState<HistoryLetter[]>([]);
@@ -61,6 +63,12 @@ function RomanticFlow() {
 
         setHistory(historyLetters);
         setAnsweredEndingText(typeof data.answered_ending_text === 'string' ? data.answered_ending_text : '');
+        if (typeof data.config?.sender_name === 'string' && data.config.sender_name.trim()) {
+          setSenderName(data.config.sender_name.trim());
+        }
+        if (typeof data.config?.recipient_name === 'string' && data.config.recipient_name.trim()) {
+          setRecipientName(data.config.recipient_name.trim());
+        }
 
         if (!currentSession) {
           setStep('no_session');
@@ -277,6 +285,8 @@ function RomanticFlow() {
           <IntroScreen
             title={session.intro_title || 'Hai Kamu... ❤️'}
             text={session.intro_text || 'Ada sesuatu yang mau aku omongin dari hati ke hati...'}
+            senderName={senderName}
+            recipientName={recipientName}
             singleSubmission={!session.allow_multiple_submissions}
             isAlreadyAnswered={isAlreadyAnswered}
             endingResponse={answeredEndingText}
@@ -308,12 +318,7 @@ function RomanticFlow() {
       </div>
 
       {/* Footer with credit to GitHub repo */}
-      <footer className="z-10 py-4 px-4 text-center text-xs text-rose-500 font-sans flex flex-col items-center justify-center gap-1.5 sm:gap-2">
-        <div className="flex flex-wrap items-center justify-center gap-1.5 text-center leading-normal">
-          <span>Dibuat dengan segenap</span>
-          <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500 inline animate-heart-pulse shrink-0" />
-          <span>khusus untuk <strong className="font-semibold text-rose-700">Sondang Anjelina</strong></span>
-        </div>
+      <footer className="z-10 py-4 px-4 text-center text-xs text-rose-500 font-sans flex items-center justify-center">
         <a
           href="https://github.com/bagusanugrah/willyoubemine"
           target="_blank"

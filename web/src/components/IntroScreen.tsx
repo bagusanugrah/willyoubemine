@@ -16,6 +16,8 @@ import {
 interface IntroScreenProps {
   title: string;
   text: string;
+  senderName?: string;
+  recipientName?: string;
   singleSubmission?: boolean;
   isAlreadyAnswered?: boolean;
   endingResponse?: string;
@@ -31,6 +33,8 @@ interface IntroScreenProps {
 export default function IntroScreen({
   title,
   text,
+  senderName = 'Bagus',
+  recipientName = 'Sondang',
   singleSubmission = false,
   isAlreadyAnswered = false,
   endingResponse = '',
@@ -147,10 +151,10 @@ export default function IntroScreen({
             </div>
           </div>
 
-          {/* Tulisan Minimalis Elegan: "Dari Bagus untuk Sondang" */}
+          {/* Tulisan Minimalis Elegan: "Dari {senderName} untuk {recipientName}" */}
           <div className="relative z-10 mb-2 px-2 flex flex-col items-center">
             <h1 className="font-serif italic text-xl sm:text-2xl md:text-3xl text-rose-950 font-bold tracking-tight drop-shadow-sm leading-snug">
-              Dari Bagus untuk Sondang
+              Dari {senderName || 'Bagus'} untuk {recipientName || 'Sondang'}
             </h1>
             <p className="text-xs sm:text-sm text-rose-500 font-sans tracking-wider uppercase mt-2 flex items-center justify-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
               <span>Ketuk untuk membuka</span>
@@ -237,7 +241,7 @@ export default function IntroScreen({
                     <span>⚠️</span>
                   </p>
                   <p className="text-amber-900/90">
-                    Pertanyaan di dalam surat ini <strong>hanya bisa dijawab 1 kali</strong> dan jawabanmu akan langsung terkirim ke Bagus. Mohon diisi sendiri dengan jujur dari hati kamu yaa, jangan sampai asal dijawab atau diisikan oleh orang lain. ❤️
+                    Pertanyaan di dalam surat ini <strong>hanya bisa dijawab 1 kali</strong> dan jawabanmu akan langsung terkirim ke {senderName || 'Bagus'}. Mohon diisi sendiri dengan jujur dari hati kamu yaa, jangan sampai asal dijawab atau diisikan oleh orang lain. ❤️
                   </p>
                   <div className="mt-2.5 pt-2 border-t border-amber-200/60 text-[11px] sm:text-xs text-amber-800/90 flex items-center gap-1.5">
                     <RotateCcw className="w-3.5 h-3.5 text-amber-700 shrink-0" />

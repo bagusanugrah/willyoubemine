@@ -19,6 +19,8 @@ class _ConfigScreenState extends State<ConfigScreen> {
   late TextEditingController _fonnteTokenController;
   late TextEditingController _targetPhoneController;
   late TextEditingController _passcodeController;
+  late TextEditingController _senderNameController;
+  late TextEditingController _recipientNameController;
 
   // Supabase Credentials
   late TextEditingController _supabaseUrlController;
@@ -39,6 +41,8 @@ class _ConfigScreenState extends State<ConfigScreen> {
     _fonnteTokenController = TextEditingController();
     _targetPhoneController = TextEditingController();
     _passcodeController = TextEditingController();
+    _senderNameController = TextEditingController();
+    _recipientNameController = TextEditingController();
     _supabaseUrlController = TextEditingController();
     _supabaseKeyController = TextEditingController();
 
@@ -55,6 +59,8 @@ class _ConfigScreenState extends State<ConfigScreen> {
     _fonnteTokenController.dispose();
     _targetPhoneController.dispose();
     _passcodeController.dispose();
+    _senderNameController.dispose();
+    _recipientNameController.dispose();
     _supabaseUrlController.dispose();
     _supabaseKeyController.dispose();
     super.dispose();
@@ -100,6 +106,8 @@ class _ConfigScreenState extends State<ConfigScreen> {
     _fonnteTokenController.text = config.fonnteToken;
     _targetPhoneController.text = config.targetPhone;
     _passcodeController.text = config.authPasscode;
+    _senderNameController.text = config.senderName;
+    _recipientNameController.text = config.recipientName;
 
     if (mounted) {
       setState(() => _isLoading = false);
@@ -135,6 +143,17 @@ class _ConfigScreenState extends State<ConfigScreen> {
         if (result.success) {
           _lastTestedUrl = url;
           _lastTestedKey = key;
+
+          // Otomatis muat nilai Dari & Untuk dari database Supabase saat koneksi berhasil
+          final fetched = result.fetchedConfig;
+          if (fetched != null) {
+            if (_senderNameController.text.trim().isEmpty) {
+              _senderNameController.text = fetched.senderName;
+            }
+            if (_recipientNameController.text.trim().isEmpty) {
+              _recipientNameController.text = fetched.recipientName;
+            }
+          }
         }
       });
 
@@ -176,6 +195,8 @@ class _ConfigScreenState extends State<ConfigScreen> {
       );
     } else {
       await _supabaseService.disconnect();
+      _senderNameController.clear();
+      _recipientNameController.clear();
     }
 
     final newConfig = AppConfig(
@@ -183,6 +204,8 @@ class _ConfigScreenState extends State<ConfigScreen> {
       authPasscode: _passcodeController.text.trim(),
       fonnteToken: _fonnteTokenController.text.trim(),
       targetPhone: _targetPhoneController.text.trim(),
+      senderName: _senderNameController.text.trim(),
+      recipientName: _recipientNameController.text.trim(),
       soundUrl: '',
     );
 
@@ -274,6 +297,74 @@ class _ConfigScreenState extends State<ConfigScreen> {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 40, top: 12),
           children: [
+            // ==========================================
+            // CARD 0: SAMPUL AMPLOP SURAT WEB (DARI & UNTUK)
+            // ==========================================
+            _buildSectionHeader(
+              icon: Icons.mail_outline_rounded,
+              title: 'Sampul Amplop Surat Web',
+              subtitle:
+                  'Mengatur teks "Dari ... untuk ..." di sampul amplop web (terisi otomatis dari Supabase saat terhubung).',
+            ),
+            Card(
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(color: colorScheme.outlineVariant.withOpacity(0.5)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextFormField(
+                      controller: _senderNameController,
+                      onChanged: (_) => setState(() {}),
+                      decoration: const InputDecoration(
+                        labelText: 'Dari',
+                        hintText: 'Nama pengirim (otomatis terisi saat Supabase terhubung)',
+                        border: OutlineInputBorder(),
+                        prefixIcon: Icon(Icons.person_outline_rounded),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _recipientNameController,
+                      onChanged: (_) => setState(() {}),
+                      decoration: const InputDecoration(
+                        labelText: 'Untuk',
+                        hintText: 'Nama penerima (otomatis terisi saat Supabase terhubung)',
+                        border: OutlineInputBorder(),
+                        prefixIcon: Icon(Icons.favorite_outline_rounded),
+                      ),
+                    ),
+                    if (_senderNameController.text.trim().isNotEmpty ||
+                        _recipientNameController.text.trim().isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primaryContainer.withOpacity(0.35),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          'Pratinjau Sampul: "Dari ${_senderNameController.text.trim()} untuk ${_recipientNameController.text.trim()}"',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w600,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+
             // ==========================================
             // CARD 1: FONNTE WHATSAPP NOTIFICATION
             // ==========================================

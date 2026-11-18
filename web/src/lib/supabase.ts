@@ -27,6 +27,8 @@ export const defaultMockConfig: AppConfig = {
   auth_passcode: 'password123',
   fonnte_token: '',
   target_phone: '',
+  sender_name: 'Bagus',
+  recipient_name: 'Sondang',
 };
 
 // Mock fallback session

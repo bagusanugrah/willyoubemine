@@ -9,10 +9,12 @@ import '../models/submission.dart';
 class ConnectionTestResult {
   final bool success;
   final String message;
+  final AppConfig? fetchedConfig;
 
   const ConnectionTestResult({
     required this.success,
     required this.message,
+    this.fetchedConfig,
   });
 }
 
@@ -123,15 +125,26 @@ class SupabaseService {
 
     try {
       final tempClient = SupabaseClient(cleanUrl, cleanKey);
-      await tempClient
+      final rows = await tempClient
           .from('app_config')
-          .select('id')
+          .select('*')
           .limit(1)
           .timeout(const Duration(seconds: 10));
 
-      return const ConnectionTestResult(
+      AppConfig fetched;
+      if ((rows as List).isNotEmpty) {
+        fetched = AppConfig.fromJson(Map<String, dynamic>.from(rows.first));
+      } else {
+        fetched = AppConfig.defaults().copyWith(
+          senderName: 'Bagus',
+          recipientName: 'Sondang',
+        );
+      }
+
+      return ConnectionTestResult(
         success: true,
         message: 'Koneksi Berhasil! Database Supabase terdeteksi dan siap digunakan. ✨',
+        fetchedConfig: fetched,
       );
     } catch (e) {
       final errStr = e.toString();
@@ -228,7 +241,18 @@ class SupabaseService {
       try {
         await _client!.from('app_config').upsert(config.toJson());
       } catch (e) {
-        debugPrint('Warning syncing config to Supabase: $e');
+        if (e.toString().contains('sender_name') || e.toString().contains('recipient_name')) {
+          try {
+            final fallbackJson = config.toJson()
+              ..remove('sender_name')
+              ..remove('recipient_name');
+            await _client!.from('app_config').upsert(fallbackJson);
+          } catch (e2) {
+            debugPrint('Warning syncing config to Supabase (fallback): $e2');
+          }
+        } else {
+          debugPrint('Warning syncing config to Supabase: $e');
+        }
       }
     }
 

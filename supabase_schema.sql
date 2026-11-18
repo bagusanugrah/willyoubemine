@@ -16,6 +16,8 @@ CREATE TABLE app_config (
     auth_passcode TEXT NOT NULL DEFAULT 'password123',
     fonnte_token TEXT DEFAULT '',
     target_phone TEXT DEFAULT '',
+    sender_name TEXT NOT NULL DEFAULT 'Bagus',
+    recipient_name TEXT NOT NULL DEFAULT 'Sondang',
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     CONSTRAINT single_row_check CHECK (id = 1)
 );
@@ -104,8 +106,8 @@ CREATE POLICY "Allow public on submissions" ON submissions FOR ALL USING (true) 
 -- ====================================================================
 
 -- 1. Global config
-INSERT INTO app_config (id, auth_passcode, fonnte_token, target_phone)
-VALUES (1, 'password123', '', '')
+INSERT INTO app_config (id, auth_passcode, fonnte_token, target_phone, sender_name, recipient_name)
+VALUES (1, 'password123', '', '', 'Bagus', 'Sondang')
 ON CONFLICT (id) DO NOTHING;
 
 -- 2. Buat Sesi 1: "Nembak Dia ❤️" (Published / Live di Web)

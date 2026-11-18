@@ -36,9 +36,11 @@ export interface Question {
 
 export interface AppConfig {
   id: number;
-  auth_passcode: string;
+  auth_passcode?: string;
   fonnte_token?: string;
   target_phone?: string;
+  sender_name?: string;
+  recipient_name?: string;
   updated_at?: string;
 }
 
