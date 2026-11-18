@@ -63,5 +63,4 @@ export interface HistoryLetter {
   intro_text: string;
   answered_at: string;
   final_ending_text?: string;
-  answers?: AnswerItem[];
 }

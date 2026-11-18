@@ -10,8 +10,6 @@ import {
   ArrowLeft,
   Calendar,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Sparkles,
 } from 'lucide-react';
 
@@ -42,7 +40,6 @@ export default function LetterHistoryModal({
   onClose,
 }: LetterHistoryModalProps) {
   const [selectedLetter, setSelectedLetter] = useState<HistoryLetter | null>(null);
-  const [showAnswers, setShowAnswers] = useState<boolean>(false);
 
   // Jika hanya ada 1 surat di history, langsung buka surat tersebut saat modal dibuka
   useEffect(() => {
@@ -52,7 +49,6 @@ export default function LetterHistoryModal({
       } else {
         setSelectedLetter(null);
       }
-      setShowAnswers(false);
     }
   }, [isOpen, history]);
 
@@ -70,12 +66,10 @@ export default function LetterHistoryModal({
 
   const handleSelectLetter = (letter: HistoryLetter) => {
     setSelectedLetter(letter);
-    setShowAnswers(false);
   };
 
   const handleBackToList = () => {
     setSelectedLetter(null);
-    setShowAnswers(false);
   };
 
   return (
@@ -222,51 +216,15 @@ export default function LetterHistoryModal({
                 </div>
               </div>
 
-              {/* Final Ending Message (jika ada) */}
+              {/* Final Ending Message (Respon Bagus atas jawaban Sondang) */}
               {selectedLetter.final_ending_text && (
                 <div className="my-4 p-4 sm:p-5 rounded-2xl bg-rose-50/90 border border-rose-200/80 text-center shadow-xs">
                   <p className="text-[11px] uppercase tracking-wider font-bold text-rose-500 mb-1.5">
-                    Pesan Penutup Untukmu
+                    Pesan Penutup Untukmu ❤️
                   </p>
                   <p className="text-rose-950 text-sm sm:text-base font-serif italic leading-relaxed whitespace-pre-line">
                     &ldquo;{selectedLetter.final_ending_text}&rdquo;
                   </p>
-                </div>
-              )}
-
-              {/* Collapsible: Jawaban yang pernah dipilih */}
-              {selectedLetter.answers && selectedLetter.answers.length > 0 && (
-                <div className="mt-4 text-left">
-                  <button
-                    type="button"
-                    onClick={() => setShowAnswers((prev) => !prev)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/80 hover:bg-white border border-rose-200/80 text-rose-700 text-xs sm:text-sm font-semibold flex items-center justify-between transition-colors cursor-pointer"
-                  >
-                    <span>Lihat Jawabanmu di Surat Ini ({selectedLetter.answers.length})</span>
-                    {showAnswers ? (
-                      <ChevronUp className="w-4 h-4 text-rose-500" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4 text-rose-500" />
-                    )}
-                  </button>
-
-                  {showAnswers && (
-                    <div className="mt-2.5 space-y-2.5 p-4 rounded-2xl bg-white/90 border border-rose-100">
-                      {selectedLetter.answers.map((ans, idx) => (
-                        <div
-                          key={`${ans.question_id}-${idx}`}
-                          className="pb-2.5 last:pb-0 border-b last:border-b-0 border-rose-100"
-                        >
-                          <p className="text-xs font-semibold text-rose-500 mb-1">
-                            {ans.question_text}
-                          </p>
-                          <p className="text-sm font-bold text-rose-950">
-                            {ans.answer}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
                 </div>
               )}
             </div>

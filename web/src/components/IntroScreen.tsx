@@ -9,7 +9,6 @@ import {
   ShieldAlert,
   RotateCcw,
   CheckCircle2,
-  BookHeart,
 } from 'lucide-react';
 
 interface IntroScreenProps {
@@ -17,10 +16,9 @@ interface IntroScreenProps {
   text: string;
   singleSubmission?: boolean;
   isAlreadyAnswered?: boolean;
+  endingResponse?: string;
   defaultOpened?: boolean;
   hasStartedQuestions?: boolean;
-  historyCount?: number;
-  onOpenHistory?: () => void;
   onNext: () => void;
   onOpenEnvelope?: () => void;
 }
@@ -30,10 +28,9 @@ export default function IntroScreen({
   text,
   singleSubmission = false,
   isAlreadyAnswered = false,
+  endingResponse = '',
   defaultOpened = false,
   hasStartedQuestions = false,
-  historyCount = 0,
-  onOpenHistory,
   onNext,
   onOpenEnvelope,
 }: IntroScreenProps) {
@@ -166,14 +163,27 @@ export default function IntroScreen({
         </div>
 
         {isAlreadyAnswered ? (
-          <div className="mt-8 p-5 rounded-2xl bg-rose-50/90 border border-rose-200/80 flex flex-col items-center justify-center gap-2 text-center shadow-sm">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100/90 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold shadow-xs">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Sudah Dijawab ❤️</span>
+          <div className="mt-6 space-y-4">
+            {endingResponse && (
+              <div className="p-5 sm:p-6 rounded-2xl bg-rose-50/95 border border-rose-200/90 text-center shadow-sm">
+                <p className="text-[11px] uppercase tracking-wider font-bold text-rose-500 mb-2">
+                  Pesan Penutup Untukmu ❤️
+                </p>
+                <p className="text-rose-950 text-sm sm:text-base font-serif italic leading-relaxed whitespace-pre-line">
+                  &ldquo;{endingResponse}&rdquo;
+                </p>
+              </div>
+            )}
+
+            <div className="p-4 sm:p-5 rounded-2xl bg-white/80 border border-rose-200/80 flex flex-col items-center justify-center gap-2 text-center shadow-xs">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100/90 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold shadow-xs">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Sudah Dijawab ❤️</span>
+              </div>
+              <p className="text-xs sm:text-sm text-rose-800/85 font-sans leading-relaxed max-w-sm mt-1">
+                Pertanyaan pada surat ini sudah dijawab. Kamu tetap bisa membuka dan membaca surat ini kapan saja. ✨
+              </p>
             </div>
-            <p className="text-xs sm:text-sm text-rose-800/85 font-sans leading-relaxed max-w-sm mt-1">
-              Pertanyaan pada surat ini sudah dijawab. Kamu tetap bisa membuka dan membaca surat ini kapan saja. ✨
-            </p>
           </div>
         ) : (
           <>
@@ -214,20 +224,6 @@ export default function IntroScreen({
               </p>
             </div>
           </>
-        )}
-
-        {/* Tombol Riwayat Surat Sebelumnya (hanya tampil jika ada sesi terdahulu yg sudah dijawab) */}
-        {historyCount > 0 && onOpenHistory && (
-          <div className="mt-6 pt-5 border-t border-rose-100/90 flex justify-center">
-            <button
-              type="button"
-              onClick={onOpenHistory}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/85 hover:bg-rose-50 text-rose-600 hover:text-rose-800 border border-rose-200/90 text-xs sm:text-sm font-medium shadow-xs transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-            >
-              <BookHeart className="w-4 h-4 text-rose-500" />
-              <span>Baca Surat Sebelumnya ({historyCount}) 💌</span>
-            </button>
-          </div>
         )}
       </div>
     </div>

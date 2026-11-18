@@ -28,6 +28,7 @@ function RomanticFlow() {
   const [clientSessionId, setClientSessionId] = useState<string>('');
   const [isEnvelopeOpened, setIsEnvelopeOpened] = useState<boolean>(false);
   const [isAlreadyAnswered, setIsAlreadyAnswered] = useState<boolean>(false);
+  const [answeredEndingText, setAnsweredEndingText] = useState<string>('');
   const [history, setHistory] = useState<HistoryLetter[]>([]);
   const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(false);
   const audioPlayerRef = useRef<AudioPlayerRef | null>(null);
@@ -57,6 +58,7 @@ function RomanticFlow() {
         const historyLetters: HistoryLetter[] = Array.isArray(data.history) ? data.history : [];
 
         setHistory(historyLetters);
+        setAnsweredEndingText(typeof data.answered_ending_text === 'string' ? data.answered_ending_text : '');
 
         if (!currentSession) {
           setStep('no_session');
@@ -250,10 +252,9 @@ function RomanticFlow() {
             text={session.intro_text || 'Ada sesuatu yang mau aku omongin dari hati ke hati...'}
             singleSubmission={!session.allow_multiple_submissions}
             isAlreadyAnswered={isAlreadyAnswered}
+            endingResponse={answeredEndingText}
             defaultOpened={isEnvelopeOpened}
             hasStartedQuestions={answers.length > 0}
-            historyCount={history.length}
-            onOpenHistory={() => setIsHistoryOpen(true)}
             onNext={handleStartQuestions}
             onOpenEnvelope={() => {
               setIsEnvelopeOpened(true);
