@@ -288,14 +288,10 @@ export default function IntroScreen({
                         : 'border-rose-200 focus:border-rose-400 focus:ring-rose-200'
                     }`}
                   />
-                  {keyError ? (
+                  {keyError && (
                     <p className="mt-1.5 px-1 text-xs font-semibold text-red-600 flex items-center gap-1">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>{keyError}</span>
-                    </p>
-                  ) : (
-                    <p className="mt-1.5 px-1 text-[11px] text-rose-400">
-                      Teks kunci sengaja ditampilkan agar kamu tidak salah ketik.
                     </p>
                   )}
                 </div>
