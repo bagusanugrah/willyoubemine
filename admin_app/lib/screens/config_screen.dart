@@ -364,7 +364,7 @@ class _ConfigScreenState extends State<ConfigScreen> {
             _buildSectionHeader(
               icon: Icons.password_rounded,
               title: 'Kode Autentikasi Aplikasi',
-              subtitle: 'Kode untuk membuka aplikasi ini setiap kali dibuka (default: password123).',
+              subtitle: 'Kode rahasia untuk membuka aplikasi admin ini.',
             ),
             Card(
               elevation: 0,

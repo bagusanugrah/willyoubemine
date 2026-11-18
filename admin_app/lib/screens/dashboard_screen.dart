@@ -349,85 +349,95 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       children: [
                         // Top row badges: Published status & Answered status
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: sess.isPublished
-                                    ? Colors.green.shade100
-                                    : Colors.grey.shade200,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
+                            Expanded(
+                              child: Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
                                 children: [
-                                  Icon(
-                                    sess.isPublished
-                                        ? Icons.cloud_done_rounded
-                                        : Icons.cloud_queue_rounded,
-                                    size: 13,
-                                    color: sess.isPublished
-                                        ? Colors.green.shade800
-                                        : Colors.grey.shade800,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    sess.isPublished ? 'TAYANG DI WEB' : 'DRAFT',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
                                       color: sess.isPublished
-                                          ? Colors.green.shade900
-                                          : Colors.grey.shade800,
+                                          ? Colors.green.shade100
+                                          : Colors.grey.shade200,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          sess.isPublished
+                                              ? Icons.cloud_done_rounded
+                                              : Icons.cloud_queue_rounded,
+                                          size: 13,
+                                          color: sess.isPublished
+                                              ? Colors.green.shade800
+                                              : Colors.grey.shade800,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          sess.isPublished ? 'TAYANG DI WEB' : 'DRAFT',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: sess.isPublished
+                                                ? Colors.green.shade900
+                                                : Colors.grey.shade800,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
 
-                            // Answered badge
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: sess.isAnswered
-                                    ? Colors.pink.shade100
-                                    : Colors.amber.shade100,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    sess.isAnswered
-                                        ? Icons.favorite_rounded
-                                        : Icons.hourglass_top_rounded,
-                                    size: 13,
-                                    color: sess.isAnswered
-                                        ? Colors.pink.shade800
-                                        : Colors.amber.shade900,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    sess.isAnswered ? 'SUDAH DIJAWAB ❤️' : 'BELUM DIJAWAB',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
+                                  // Answered badge
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
                                       color: sess.isAnswered
-                                          ? Colors.pink.shade900
-                                          : Colors.amber.shade900,
+                                          ? Colors.pink.shade100
+                                          : Colors.amber.shade100,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          sess.isAnswered
+                                              ? Icons.favorite_rounded
+                                              : Icons.hourglass_top_rounded,
+                                          size: 13,
+                                          color: sess.isAnswered
+                                              ? Colors.pink.shade800
+                                              : Colors.amber.shade900,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          sess.isAnswered ? 'SUDAH DIJAWAB ❤️' : 'BELUM DIJAWAB',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: sess.isAnswered
+                                                ? Colors.pink.shade900
+                                                : Colors.amber.shade900,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-
-                            const Spacer(),
+                            const SizedBox(width: 6),
 
                             IconButton(
                               icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
                               onPressed: () => _deleteSession(sess),
                               tooltip: 'Hapus sesi',
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.all(6),
+                              constraints: const BoxConstraints(),
                             ),
                           ],
                         ),
@@ -455,14 +465,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         const SizedBox(height: 16),
 
                         // Bottom Actions: Buka Sesi, Jadikan Live
-                        Row(
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             FilledButton.tonalIcon(
                               onPressed: () => _openSessionDetail(sess),
                               icon: const Icon(Icons.tune_rounded, size: 16),
                               label: const Text('Buka & Kelola Sesi'),
                             ),
-                            const Spacer(),
 
                             if (!sess.isPublished)
                               OutlinedButton.icon(

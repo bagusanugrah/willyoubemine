@@ -52,7 +52,7 @@ class _PasscodeScreenState extends State<PasscodeScreen> {
               children: [
                 Icon(Icons.error_outline, color: Colors.white),
                 SizedBox(width: 8),
-                Text('Kode salah! Default: password123'),
+                Text('Kode autentikasi salah! Coba lagi.'),
               ],
             ),
             backgroundColor: Theme.of(context).colorScheme.error,
@@ -175,7 +175,7 @@ class _PasscodeScreenState extends State<PasscodeScreen> {
                             onSubmitted: (_) => _handleUnlock(),
                             decoration: InputDecoration(
                               labelText: 'Kode Autentikasi',
-                              hintText: 'Masukkan kode (default: password123)',
+                              hintText: 'Masukkan kode autentikasi',
                               errorText: _errorMessage,
                               prefixIcon: const Icon(Icons.password_rounded),
                               suffixIcon: IconButton(
@@ -225,35 +225,6 @@ class _PasscodeScreenState extends State<PasscodeScreen> {
                           ),
                         ],
                       ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-                  // Help / Hint
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: colorScheme.secondaryContainer.withOpacity(0.5),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.info_outline_rounded,
-                          size: 16,
-                          color: colorScheme.onSecondaryContainer,
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            'Kode bawaan: password123 (dapat diubah di Dashboard)',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSecondaryContainer,
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                 ],
