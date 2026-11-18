@@ -261,22 +261,35 @@ class SupabaseService {
   Future<AppSession?> saveSession(AppSession session) async {
     if (!isInitialized) return session;
 
-    try {
-      final json = session.toJson();
+    Future<AppSession> upsert(Map<String, dynamic> payload) async {
       if (session.id.isEmpty) {
-        json.remove('id');
-        final res = await _client!.from('sessions').insert(json).select().single();
+        payload.remove('id');
+        final res = await _client!.from('sessions').insert(payload).select().single();
         return AppSession.fromJson(Map<String, dynamic>.from(res));
       } else {
         final res = await _client!
             .from('sessions')
-            .update(json)
+            .update(payload)
             .eq('id', session.id)
             .select()
             .single();
         return AppSession.fromJson(Map<String, dynamic>.from(res));
       }
+    }
+
+    try {
+      return await upsert(session.toJson());
     } catch (e) {
+      // Fallback jika kolom 'access_key' belum ditambahkan di Supabase dan nilainya kosong
+      if (e.toString().contains('access_key') && session.accessKey.isEmpty) {
+        try {
+          final fallbackJson = session.toJson()..remove('access_key');
+          return await upsert(fallbackJson);
+        } catch (e2) {
+          debugPrint('Error saving session (fallback): $e2');
+          return null;
+        }
+      }
       debugPrint('Error saving session: $e');
       return null;
     }

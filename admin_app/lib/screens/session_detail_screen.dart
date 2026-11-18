@@ -27,6 +27,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   late TextEditingController _introTitleController;
   late TextEditingController _introTextController;
   late TextEditingController _defaultEndingController;
+  late TextEditingController _accessKeyController;
   bool _allowMultipleSubmissions = false;
 
   List<Question> _questions = [];
@@ -42,6 +43,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     _introTitleController = TextEditingController(text: _session.introTitle);
     _introTextController = TextEditingController(text: _session.introText);
     _defaultEndingController = TextEditingController(text: _session.defaultEndingText);
+    _accessKeyController = TextEditingController(text: _session.accessKey);
     _allowMultipleSubmissions = _session.allowMultipleSubmissions;
 
     _loadData();
@@ -53,6 +55,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     _introTitleController.dispose();
     _introTextController.dispose();
     _defaultEndingController.dispose();
+    _accessKeyController.dispose();
     super.dispose();
   }
 
@@ -124,6 +127,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
       introTitle: _introTitleController.text.trim(),
       introText: _introTextController.text.trim(),
       defaultEndingText: _defaultEndingController.text.trim(),
+      accessKey: _accessKeyController.text.trim(),
       allowMultipleSubmissions: _allowMultipleSubmissions,
     );
 
@@ -510,6 +514,21 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
               hintText: 'Pesan jika pilihan tidak memiliki teks akhir kustom.',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.flag_rounded),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Kunci Akses Kustom (Opsional)
+          TextFormField(
+            controller: _accessKeyController,
+            decoration: const InputDecoration(
+              labelText: 'Kunci Akses Sesi (Opsional)',
+              hintText: 'Contoh: sondang123 (kosongkan jika tanpa kunci)',
+              helperText:
+                  'Jika diisi, penerima wajib mengetik kunci ini tepat di atas tombol "Mulai Pertanyaan" agar tidak diisi orang lain.',
+              helperMaxLines: 2,
+              border: OutlineInputBorder(),
+              prefixIcon: Icon(Icons.vpn_key_rounded, color: Colors.amber),
             ),
           ),
           const SizedBox(height: 16),

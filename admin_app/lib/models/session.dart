@@ -9,6 +9,7 @@ class AppSession {
   final bool allowMultipleSubmissions;
   final bool isPublished;
   final bool isAnswered;
+  final String accessKey;
   final String soundUrl;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -23,6 +24,7 @@ class AppSession {
     required this.allowMultipleSubmissions,
     required this.isPublished,
     required this.isAnswered,
+    this.accessKey = '',
     required this.soundUrl,
     required this.createdAt,
     required this.updatedAt,
@@ -36,6 +38,7 @@ class AppSession {
     String? defaultEndingText,
     bool allowMultipleSubmissions = false,
     bool isPublished = false,
+    String accessKey = '',
   }) {
     final now = DateTime.now();
     return AppSession(
@@ -49,6 +52,7 @@ class AppSession {
       allowMultipleSubmissions: allowMultipleSubmissions,
       isPublished: isPublished,
       isAnswered: false,
+      accessKey: accessKey,
       soundUrl: '/music.mp3',
       createdAt: now,
       updatedAt: now,
@@ -65,6 +69,7 @@ class AppSession {
       allowMultipleSubmissions: json['allow_multiple_submissions'] as bool? ?? false,
       isPublished: json['is_published'] as bool? ?? false,
       isAnswered: json['is_answered'] as bool? ?? false,
+      accessKey: json['access_key'] as String? ?? '',
       soundUrl: json['sound_url'] as String? ?? '',
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at']) ?? DateTime.now()
@@ -85,6 +90,7 @@ class AppSession {
       'allow_multiple_submissions': allowMultipleSubmissions,
       'is_published': isPublished,
       'is_answered': isAnswered,
+      'access_key': accessKey,
       'sound_url': soundUrl,
       'updated_at': DateTime.now().toIso8601String(),
     };
@@ -99,6 +105,7 @@ class AppSession {
     bool? allowMultipleSubmissions,
     bool? isPublished,
     bool? isAnswered,
+    String? accessKey,
     String? soundUrl,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -114,6 +121,7 @@ class AppSession {
           allowMultipleSubmissions ?? this.allowMultipleSubmissions,
       isPublished: isPublished ?? this.isPublished,
       isAnswered: isAnswered ?? this.isAnswered,
+      accessKey: accessKey ?? this.accessKey,
       soundUrl: soundUrl ?? this.soundUrl,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,

@@ -29,6 +29,8 @@ function RomanticFlow() {
   const [isEnvelopeOpened, setIsEnvelopeOpened] = useState<boolean>(false);
   const [isAlreadyAnswered, setIsAlreadyAnswered] = useState<boolean>(false);
   const [answeredEndingText, setAnsweredEndingText] = useState<string>('');
+  const [verifiedAccessKey, setVerifiedAccessKey] = useState<string>('');
+  const verifiedAccessKeyRef = useRef<string>('');
   const [history, setHistory] = useState<HistoryLetter[]>([]);
   const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(false);
   const audioPlayerRef = useRef<AudioPlayerRef | null>(null);
@@ -106,8 +108,32 @@ function RomanticFlow() {
     init();
   }, [requestedSessionId]);
 
+  const handleVerifyKey = async (inputKey: string): Promise<{ valid: boolean; error?: string }> => {
+    if (!session) return { valid: false, error: 'Sesi tidak ditemukan.' };
+    try {
+      const res = await fetch('/api/verify-key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session_id: session.id,
+          access_key: inputKey,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.valid) {
+        verifiedAccessKeyRef.current = inputKey;
+        setVerifiedAccessKey(inputKey);
+        return { valid: true };
+      }
+      return { valid: false, error: data.error || 'Kunci akses salah. Periksa kembali ketikanmu yaa.' };
+    } catch {
+      return { valid: false, error: 'Gagal memeriksa kunci akses. Coba lagi yaa.' };
+    }
+  };
+
   const handleStartQuestions = () => {
     if (isAlreadyAnswered) return;
+    if (session?.requires_access_key && !verifiedAccessKeyRef.current) return;
     if (!currentQuestion && questions.length > 0) {
       setCurrentQuestion(questions[0]);
     }
@@ -171,6 +197,7 @@ function RomanticFlow() {
           answers: updatedAnswers,
           final_ending_text: resolvedEnding,
           device_info: typeof navigator !== 'undefined' ? navigator.userAgent : 'web',
+          access_key: verifiedAccessKeyRef.current || verifiedAccessKey || undefined,
         }),
       });
 
@@ -253,6 +280,9 @@ function RomanticFlow() {
             singleSubmission={!session.allow_multiple_submissions}
             isAlreadyAnswered={isAlreadyAnswered}
             endingResponse={answeredEndingText}
+            requiresAccessKey={Boolean(session.requires_access_key)}
+            isKeyVerified={Boolean(verifiedAccessKey)}
+            onVerifyKey={handleVerifyKey}
             defaultOpened={isEnvelopeOpened}
             hasStartedQuestions={answers.length > 0}
             onNext={handleStartQuestions}

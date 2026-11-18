@@ -9,6 +9,8 @@ import {
   ShieldAlert,
   RotateCcw,
   CheckCircle2,
+  KeyRound,
+  AlertCircle,
 } from 'lucide-react';
 
 interface IntroScreenProps {
@@ -17,6 +19,9 @@ interface IntroScreenProps {
   singleSubmission?: boolean;
   isAlreadyAnswered?: boolean;
   endingResponse?: string;
+  requiresAccessKey?: boolean;
+  isKeyVerified?: boolean;
+  onVerifyKey?: (key: string) => Promise<{ valid: boolean; error?: string }>;
   defaultOpened?: boolean;
   hasStartedQuestions?: boolean;
   onNext: () => void;
@@ -29,6 +34,9 @@ export default function IntroScreen({
   singleSubmission = false,
   isAlreadyAnswered = false,
   endingResponse = '',
+  requiresAccessKey = false,
+  isKeyVerified = false,
+  onVerifyKey,
   defaultOpened = false,
   hasStartedQuestions = false,
   onNext,
@@ -36,6 +44,36 @@ export default function IntroScreen({
 }: IntroScreenProps) {
   const [isOpened, setIsOpened] = useState(defaultOpened);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [accessKeyInput, setAccessKeyInput] = useState('');
+  const [keyError, setKeyError] = useState('');
+  const [isVerifyingKey, setIsVerifyingKey] = useState(false);
+
+  const handleStartClick = async () => {
+    if (requiresAccessKey && !isKeyVerified && onVerifyKey) {
+      const trimmed = accessKeyInput.trim();
+      if (!trimmed) {
+        setKeyError('Masukkan kunci akses dulu yaa sebelum memulai.');
+        return;
+      }
+      setIsVerifyingKey(true);
+      setKeyError('');
+      try {
+        const res = await onVerifyKey(trimmed);
+        if (!res.valid) {
+          setKeyError(res.error || 'Kunci akses salah. Periksa kembali ketikanmu yaa.');
+          return;
+        }
+        onNext();
+      } catch {
+        setKeyError('Gagal memeriksa kunci akses. Coba lagi yaa.');
+      } finally {
+        setIsVerifyingKey(false);
+      }
+      return;
+    }
+
+    onNext();
+  };
 
   const handleOpen = () => {
     // 1. Putar musik langsung di dalam event klik ini agar browser langsung mengizinkan audio
@@ -209,14 +247,77 @@ export default function IntroScreen({
               </div>
             )}
 
-            {/* Action Button: Lanjut ke pertanyaan */}
+            {/* Action Button: Input Kunci Akses (opsional) + Lanjut ke pertanyaan */}
             <div className="mt-8 flex flex-col items-center">
+              {requiresAccessKey && !isKeyVerified && (
+                <div className="w-full max-w-sm mb-4 text-left">
+                  <label
+                    htmlFor="session-access-key"
+                    className="flex items-center gap-1.5 text-xs font-bold text-rose-800 mb-1.5 px-1"
+                  >
+                    <KeyRound className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                    <span>Masukkan Kunci Akses</span>
+                  </label>
+                  <input
+                    id="session-access-key"
+                    type="text"
+                    value={accessKeyInput}
+                    onChange={(e) => {
+                      setAccessKeyInput(e.target.value);
+                      if (keyError) setKeyError('');
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleStartClick();
+                      }
+                    }}
+                    placeholder="Ketik kunci akses di sini..."
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    disabled={isVerifyingKey}
+                    className={`w-full px-4 py-3 rounded-2xl bg-white/95 border-2 text-rose-950 placeholder:text-rose-300 text-sm sm:text-base font-medium tracking-wide focus:outline-none focus:ring-2 transition-all shadow-inner ${
+                      keyError
+                        ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
+                        : 'border-rose-200 focus:border-rose-400 focus:ring-rose-200'
+                    }`}
+                  />
+                  {keyError ? (
+                    <p className="mt-1.5 px-1 text-xs font-semibold text-red-600 flex items-center gap-1">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{keyError}</span>
+                    </p>
+                  ) : (
+                    <p className="mt-1.5 px-1 text-[11px] text-rose-400">
+                      Teks kunci sengaja ditampilkan agar kamu tidak salah ketik.
+                    </p>
+                  )}
+                </div>
+              )}
+
               <button
-                onClick={onNext}
-                className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 w-full sm:w-auto min-w-[220px] rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-pink-500 text-white font-semibold text-base sm:text-lg shadow-xl shadow-rose-500/30 hover:shadow-rose-500/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 cursor-pointer"
+                type="button"
+                onClick={handleStartClick}
+                disabled={isVerifyingKey}
+                className={`group relative inline-flex items-center justify-center gap-3 px-8 py-4 w-full sm:w-auto min-w-[220px] rounded-2xl text-white font-semibold text-base sm:text-lg shadow-xl transition-all duration-300 ${
+                  isVerifyingKey
+                    ? 'bg-rose-300 cursor-not-allowed'
+                    : 'bg-gradient-to-r from-rose-600 via-rose-500 to-pink-500 shadow-rose-500/30 hover:shadow-rose-500/50 hover:scale-[1.02] active:scale-[0.98] cursor-pointer'
+                }`}
               >
-                <span>{hasStartedQuestions ? 'Lanjut Menjawab Pertanyaan' : 'Mulai Pertanyaan'}</span>
-                <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
+                {isVerifyingKey ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Memeriksa Kunci...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{hasStartedQuestions ? 'Lanjut Menjawab Pertanyaan' : 'Mulai Pertanyaan'}</span>
+                    <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
+                  </>
+                )}
               </button>
               <p className="text-xs text-rose-400/80 mt-3 flex items-center gap-1">
                 <Heart className="w-3 h-3 fill-rose-300 text-rose-300" />

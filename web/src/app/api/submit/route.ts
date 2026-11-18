@@ -6,7 +6,7 @@ import { SubmissionPayload } from '@/lib/types';
 export async function POST(req: Request) {
   try {
     const body: SubmissionPayload = await req.json();
-    const { session_id, client_session_id, answers, final_ending_text, device_info } = body;
+    const { session_id, client_session_id, answers, final_ending_text, device_info, access_key } = body;
 
     if (!answers || answers.length === 0) {
       return NextResponse.json(
@@ -46,6 +46,19 @@ export async function POST(req: Request) {
         if (sessionData) {
           allowMultiple = sessionData.allow_multiple_submissions ?? true;
           sessionName = sessionData.name || sessionName;
+
+          // Validasi kunci akses kustom di server jika sesi diproteksi kunci
+          const expectedKey =
+            typeof sessionData.access_key === 'string' ? sessionData.access_key.trim() : '';
+          if (expectedKey) {
+            const providedKey = typeof access_key === 'string' ? access_key.trim() : '';
+            if (providedKey.toLowerCase() !== expectedKey.toLowerCase()) {
+              return NextResponse.json(
+                { error: 'Kunci akses sesi tidak valid.' },
+                { status: 403 }
+              );
+            }
+          }
         }
 
         // Cek anti-spam per sesi jika allow_multiple_submissions = false

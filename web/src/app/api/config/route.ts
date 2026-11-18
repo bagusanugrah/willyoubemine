@@ -189,9 +189,16 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    // Privasi & Keamanan: Jangan pernah kirim nilai access_key asli ke browser!
+    // Cukup kirim boolean requires_access_key agar tidak bisa diintip lewat DevTools.
+    const rawAccessKey =
+      typeof currentSession.access_key === 'string' ? currentSession.access_key.trim() : '';
+    const safeSession = { ...currentSession, requires_access_key: rawAccessKey.length > 0 };
+    delete safeSession.access_key;
+
     return NextResponse.json({
       config: globalConfig || defaultMockConfig,
-      session: currentSession,
+      session: safeSession,
       questions: questions,
       answered_ending_text: answeredEndingText,
       history: history,

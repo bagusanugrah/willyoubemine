@@ -7,6 +7,7 @@ export interface AppSession {
   allow_multiple_submissions: boolean;
   is_published: boolean;
   is_answered: boolean;
+  requires_access_key?: boolean;
   sound_url?: string;
   created_at?: string;
   updated_at?: string;
@@ -54,6 +55,7 @@ export interface SubmissionPayload {
   answers: AnswerItem[];
   final_ending_text: string;
   device_info?: string;
+  access_key?: string;
 }
 
 export interface HistoryLetter {

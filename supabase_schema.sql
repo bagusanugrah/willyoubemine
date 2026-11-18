@@ -31,6 +31,7 @@ CREATE TABLE sessions (
     allow_multiple_submissions BOOLEAN NOT NULL DEFAULT false,
     is_published BOOLEAN NOT NULL DEFAULT false,
     is_answered BOOLEAN NOT NULL DEFAULT false,
+    access_key TEXT DEFAULT '',
     sound_url TEXT DEFAULT '/music.mp3',
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
