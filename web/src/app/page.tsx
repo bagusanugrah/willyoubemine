@@ -284,6 +284,7 @@ function RomanticFlow() {
 
         {step === 'intro' && session && (
           <IntroScreen
+            sessionId={session.id}
             title={session.intro_title || 'Hai Kamu... ❤️'}
             text={session.intro_text || 'Ada sesuatu yang mau aku omongin dari hati ke hati...'}
             senderName={senderName}

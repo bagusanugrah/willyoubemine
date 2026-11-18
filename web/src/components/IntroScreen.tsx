@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import ProtectedAnswersViewer from './ProtectedAnswersViewer';
 import {
   Heart,
   Sparkles,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 
 interface IntroScreenProps {
+  sessionId?: string;
   title: string;
   text: string;
   senderName?: string;
@@ -31,6 +33,7 @@ interface IntroScreenProps {
 }
 
 export default function IntroScreen({
+  sessionId = '',
   title,
   text,
   senderName = 'Bagus',
@@ -226,6 +229,10 @@ export default function IntroScreen({
                 Pertanyaan pada surat ini sudah dijawab. Kamu tetap bisa membuka dan membaca surat ini kapan saja. ✨
               </p>
             </div>
+
+            {requiresAccessKey && sessionId && (
+              <ProtectedAnswersViewer sessionId={sessionId} />
+            )}
           </div>
         ) : (
           <>

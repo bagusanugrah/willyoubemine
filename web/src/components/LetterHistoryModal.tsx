@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { HistoryLetter } from '@/lib/types';
+import ProtectedAnswersViewer from './ProtectedAnswersViewer';
 import {
   X,
   BookHeart,
@@ -226,6 +227,11 @@ export default function LetterHistoryModal({
                     &ldquo;{selectedLetter.final_ending_text}&rdquo;
                   </p>
                 </div>
+              )}
+
+              {/* Lihat kembali jawaban sebelumnya (hanya jika sesi punya kunci akses) */}
+              {selectedLetter.requires_access_key && (
+                <ProtectedAnswersViewer sessionId={selectedLetter.id} />
               )}
             </div>
           )}

@@ -152,6 +152,7 @@ export async function GET(req: NextRequest) {
       intro_text: string;
       answered_at: string;
       final_ending_text: string;
+      requires_access_key: boolean;
     }> = [];
 
     if (currentSession && currentSession.id && currentSession.id !== defaultMockSession.id) {
@@ -176,13 +177,15 @@ export async function GET(req: NextRequest) {
         if (answeredSessionIds.length > 0) {
           const { data: historySessionsData, error: histSessError } = await db
             .from('sessions')
-            .select('id, name, intro_title, intro_text, created_at')
+            .select('*')
             .in('id', answeredSessionIds);
 
           if (!histSessError && historySessionsData && historySessionsData.length > 0) {
             history = historySessionsData
               .map((sess) => {
                 const sub = latestSubBySession.get(sess.id);
+                const hasKey =
+                  typeof sess.access_key === 'string' && sess.access_key.trim().length > 0;
                 return {
                   id: sess.id,
                   name: sess.name,
@@ -190,6 +193,7 @@ export async function GET(req: NextRequest) {
                   intro_text: sess.intro_text,
                   answered_at: sub?.created_at || sess.created_at || '',
                   final_ending_text: sub?.final_ending_text || '',
+                  requires_access_key: hasKey,
                 };
               })
               .sort(

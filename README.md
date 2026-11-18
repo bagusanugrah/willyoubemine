@@ -44,9 +44,10 @@ Aplikasi web romantis (**Next.js 16 + Tailwind CSS**) siap deploy ke Vercel deng
 - **Peringatan & Mode Kenangan untuk Sesi Sekali Isi**:
   - Sebelum dijawab, sesi sekali isi menampilkan kotak **"Catatan Penting: Hanya Bisa Diisi 1 Kali Saja"** dan badge **`Hanya 1x Isi`** agar tidak asal dijawab oleh orang lain.
   - Setelah dijawab dan halaman di-refresh (atau dibuka dari perangkat lain), amplop awal dan isi surat **tetap bisa dibuka dan dibaca kapan saja**, menampilkan **Pesan Penutup Untukmu ❤️** (respon kamu atas jawabannya) dan badge **`Sudah Dijawab ❤️`**, sementara tombol mulai pertanyaan & catatan penting otomatis disembunyikan.
+  - Jika sesi menggunakan **Kunci Akses**, tersedia tombol **"Lihat Jawabanmu"** agar penerima bisa membuka kembali jawaban yang pernah ia kirim dengan memasukkan kunci akses sesi tersebut (termasuk saat belum ada riwayat surat lain).
 - **Riwayat Surat Sebelumnya (*Letter History*) dengan Privasi Terjaga**:
   - Saat kamu mem-publish sesi baru, surat-surat lama yang sudah dijawab dan belum dihapus otomatis tersimpan di tombol **Riwayat Surat** di pojok kiri atas.
-  - **Privasi 100% terjaga**: Riwayat hanya menampilkan teks surat lama dan pesan penutup dari developer — jawaban privasi si dia tidak pernah dikirim ke publik maupun ditampilkan di riwayat.
+  - **Privasi 100% terjaga**: Secara default riwayat hanya menampilkan teks surat lama dan pesan penutup dari developer — jawaban privasi si dia tidak pernah dikirim ke browser tanpa verifikasi. Untuk surat yang memiliki **Kunci Akses**, penerima dapat menekan **"Lihat Jawabanmu"** dan memasukkan kunci akses sesi tersebut agar server memuat jawabannya secara aman.
   - Jika tidak ada surat lama yang sudah dijawab (atau sesi lama sudah dihapus), tombol riwayat tidak ditampilkan sama sekali sehingga web tampil bersih seperti surat baru.
 - **Notifikasi Otomatis ke WhatsApp via Fonnte**:
   - Setiap jawaban yang masuk langsung diteruskan ke WhatsApp kamu lengkap dengan nama sesi dan rincian jawabannya.
@@ -84,6 +85,7 @@ willyoubemine/
 │   │   │   ├── api/
 │   │   │   │   ├── config/route.ts    # Endpoint sesi aktif, auto-fallback, respon akhir & riwayat surat
 │   │   │   │   ├── verify-key/route.ts# Endpoint verifikasi kunci akses kustom per sesi
+│   │   │   │   ├── session-answers/route.ts # Endpoint baca ulang jawaban sesi dengan verifikasi kunci akses
 │   │   │   │   └── submit/route.ts    # Endpoint simpan jawaban, validasi kunci, anti-spam & notif WA Fonnte
 │   │   │   ├── globals.css          # Styling romantis, glassmorphism, animasi hati
 │   │   │   ├── layout.tsx           # Layout & Metadata ("Will you be mine?")
@@ -92,8 +94,9 @@ willyoubemine/
 │   │   │   ├── FloatingHearts.tsx   # Animasi partikel hati melayang
 │   │   │   ├── AudioPlayer.tsx      # Pemutar musik otomatis dengan tombol Mute/Unmute
 │   │   │   ├── IntroScreen.tsx      # Amplop surat interaktif, surat pembuka & mode sudah dijawab
-│   │   │   ├── QuestionScreen.tsx   # Kartu pertanyaan, badge 1x isi & tombol kembali baca surat
+│   │   │   ├── QuestionScreen.tsx   # Kartu pertanyaan, badge 1x isi & petunjuk refresh ulang surat
 │   │   │   ├── EndingScreen.tsx     # Layar penutup romantis + konfeti perayaan
+│   │   │   ├── ProtectedAnswersViewer.tsx # Pembuka rincian jawaban terproteksi kunci akses
 │   │   │   └── LetterHistoryModal.tsx # Modal pembaca riwayat surat sebelumnya (privasi terjaga)
 │   │   └── lib/
 │   │       ├── types.ts             # Definisi TypeScript (AppSession, Question, HistoryLetter, dll.)
