@@ -55,3 +55,13 @@ export interface SubmissionPayload {
   final_ending_text: string;
   device_info?: string;
 }
+
+export interface HistoryLetter {
+  id: string;
+  name: string;
+  intro_title: string;
+  intro_text: string;
+  answered_at: string;
+  final_ending_text?: string;
+  answers?: AnswerItem[];
+}

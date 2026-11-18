@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
         config: defaultMockConfig,
         session: defaultMockSession,
         questions: defaultMockQuestions,
+        history: [],
         is_mock: true,
       });
     }
@@ -82,10 +83,73 @@ export async function GET(req: NextRequest) {
         ? questionsData
         : (currentSession.id === defaultMockSession.id ? defaultMockQuestions : []);
 
+    // 4. Fetch letter history:
+    // Hanya sesi lain (selain sesi yang sedang aktif saat ini) yang MASIH ADA di tabel sessions
+    // DAN benar-benar memiliki minimal 1 jawaban di tabel submissions.
+    // Jika admin menghapus sesi atau menghapus jawabannya, surat otomatis tidak tampil di history.
+    let history: Array<{
+      id: string;
+      name: string;
+      intro_title: string;
+      intro_text: string;
+      answered_at: string;
+      final_ending_text: string;
+      answers: unknown[];
+    }> = [];
+
+    if (currentSession && currentSession.id && currentSession.id !== defaultMockSession.id) {
+      const { data: allSubmissions, error: histSubError } = await db
+        .from('submissions')
+        .select('session_id, answers, final_ending_text, created_at')
+        .neq('session_id', currentSession.id)
+        .order('created_at', { ascending: false });
+
+      if (!histSubError && allSubmissions && allSubmissions.length > 0) {
+        const latestSubBySession = new Map<
+          string,
+          { session_id: string; answers?: unknown[]; final_ending_text?: string; created_at?: string }
+        >();
+        for (const sub of allSubmissions) {
+          if (sub.session_id && !latestSubBySession.has(sub.session_id)) {
+            latestSubBySession.set(sub.session_id, sub);
+          }
+        }
+
+        const answeredSessionIds = Array.from(latestSubBySession.keys());
+        if (answeredSessionIds.length > 0) {
+          const { data: historySessionsData, error: histSessError } = await db
+            .from('sessions')
+            .select('id, name, intro_title, intro_text, created_at')
+            .in('id', answeredSessionIds);
+
+          if (!histSessError && historySessionsData && historySessionsData.length > 0) {
+            history = historySessionsData
+              .map((sess) => {
+                const sub = latestSubBySession.get(sess.id);
+                return {
+                  id: sess.id,
+                  name: sess.name,
+                  intro_title: sess.intro_title,
+                  intro_text: sess.intro_text,
+                  answered_at: sub?.created_at || sess.created_at || '',
+                  final_ending_text: sub?.final_ending_text || '',
+                  answers: Array.isArray(sub?.answers) ? sub.answers : [],
+                };
+              })
+              .sort(
+                (a, b) =>
+                  new Date(b.answered_at || 0).getTime() - new Date(a.answered_at || 0).getTime()
+              );
+          }
+        }
+      }
+    }
+
     return NextResponse.json({
       config: globalConfig || defaultMockConfig,
       session: currentSession,
       questions: questions,
+      history: history,
       is_mock: false,
     });
   } catch (err: any) {
@@ -94,6 +158,7 @@ export async function GET(req: NextRequest) {
       config: defaultMockConfig,
       session: defaultMockSession,
       questions: defaultMockQuestions,
+      history: [],
       is_mock: true,
     });
   }

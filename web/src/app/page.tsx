@@ -7,8 +7,9 @@ import AudioPlayer, { AudioPlayerRef } from '@/components/AudioPlayer';
 import IntroScreen from '@/components/IntroScreen';
 import QuestionScreen from '@/components/QuestionScreen';
 import EndingScreen from '@/components/EndingScreen';
-import { AppSession, Question, AnswerItem } from '@/lib/types';
-import { Heart, Sparkles, ExternalLink } from 'lucide-react';
+import LetterHistoryModal from '@/components/LetterHistoryModal';
+import { AppSession, Question, AnswerItem, HistoryLetter } from '@/lib/types';
+import { Heart, Sparkles, ExternalLink, BookHeart } from 'lucide-react';
 
 function RomanticFlow() {
   const searchParams = useSearchParams();
@@ -27,6 +28,8 @@ function RomanticFlow() {
   const [clientSessionId, setClientSessionId] = useState<string>('');
   const [isEnvelopeOpened, setIsEnvelopeOpened] = useState<boolean>(false);
   const [isAlreadyAnswered, setIsAlreadyAnswered] = useState<boolean>(false);
+  const [history, setHistory] = useState<HistoryLetter[]>([]);
+  const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(false);
   const audioPlayerRef = useRef<AudioPlayerRef | null>(null);
 
   const handleOpenEnvelope = () => {
@@ -51,6 +54,9 @@ function RomanticFlow() {
 
         const currentSession: AppSession = data.session;
         const currentQuestions: Question[] = data.questions || [];
+        const historyLetters: HistoryLetter[] = Array.isArray(data.history) ? data.history : [];
+
+        setHistory(historyLetters);
 
         if (!currentSession) {
           setStep('no_session');
@@ -189,6 +195,30 @@ function RomanticFlow() {
         isReady={step !== 'loading' && step !== 'no_session'}
       />
 
+      {/* Tombol Riwayat Surat Sebelumnya (hanya tampil jika ada sesi terdahulu yg sudah dijawab & belum dihapus) */}
+      {history.length > 0 && step !== 'loading' && (
+        <button
+          type="button"
+          onClick={() => setIsHistoryOpen(true)}
+          className="fixed top-4 left-4 z-40 flex items-center gap-2 px-3 py-2 rounded-full glass-card bg-white/85 backdrop-blur-md border border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 shadow-md hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+          title="Baca surat-surat sebelumnya"
+        >
+          <BookHeart className="w-4 h-4 text-rose-500 shrink-0" />
+          <span className="text-xs font-semibold hidden sm:inline">Riwayat Surat</span>
+          <span className="text-xs font-semibold sm:hidden">Riwayat</span>
+          <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold">
+            {history.length}
+          </span>
+        </button>
+      )}
+
+      {/* Modal Pembaca Riwayat Surat Sebelumnya */}
+      <LetterHistoryModal
+        isOpen={isHistoryOpen}
+        history={history}
+        onClose={() => setIsHistoryOpen(false)}
+      />
+
       {/* Main Container */}
       <div className="w-full flex-1 flex items-center justify-center z-10 my-auto">
         {step === 'loading' && (
@@ -222,6 +252,8 @@ function RomanticFlow() {
             isAlreadyAnswered={isAlreadyAnswered}
             defaultOpened={isEnvelopeOpened}
             hasStartedQuestions={answers.length > 0}
+            historyCount={history.length}
+            onOpenHistory={() => setIsHistoryOpen(true)}
             onNext={handleStartQuestions}
             onOpenEnvelope={() => {
               setIsEnvelopeOpened(true);

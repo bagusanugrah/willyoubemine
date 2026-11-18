@@ -1,7 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Heart, Sparkles, ArrowRight, MailOpen, ShieldAlert, RotateCcw, CheckCircle2 } from 'lucide-react';
+import {
+  Heart,
+  Sparkles,
+  ArrowRight,
+  MailOpen,
+  ShieldAlert,
+  RotateCcw,
+  CheckCircle2,
+  BookHeart,
+} from 'lucide-react';
 
 interface IntroScreenProps {
   title: string;
@@ -10,6 +19,8 @@ interface IntroScreenProps {
   isAlreadyAnswered?: boolean;
   defaultOpened?: boolean;
   hasStartedQuestions?: boolean;
+  historyCount?: number;
+  onOpenHistory?: () => void;
   onNext: () => void;
   onOpenEnvelope?: () => void;
 }
@@ -21,6 +32,8 @@ export default function IntroScreen({
   isAlreadyAnswered = false,
   defaultOpened = false,
   hasStartedQuestions = false,
+  historyCount = 0,
+  onOpenHistory,
   onNext,
   onOpenEnvelope,
 }: IntroScreenProps) {
@@ -201,6 +214,20 @@ export default function IntroScreen({
               </p>
             </div>
           </>
+        )}
+
+        {/* Tombol Riwayat Surat Sebelumnya (hanya tampil jika ada sesi terdahulu yg sudah dijawab) */}
+        {historyCount > 0 && onOpenHistory && (
+          <div className="mt-6 pt-5 border-t border-rose-100/90 flex justify-center">
+            <button
+              type="button"
+              onClick={onOpenHistory}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/85 hover:bg-rose-50 text-rose-600 hover:text-rose-800 border border-rose-200/90 text-xs sm:text-sm font-medium shadow-xs transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            >
+              <BookHeart className="w-4 h-4 text-rose-500" />
+              <span>Baca Surat Sebelumnya ({historyCount}) 💌</span>
+            </button>
+          </div>
         )}
       </div>
     </div>
