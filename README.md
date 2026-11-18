@@ -40,7 +40,7 @@ Aplikasi web romantis (**Next.js 16 + Tailwind CSS**) siap deploy ke Vercel deng
 - **1 Pertanyaan Per Halaman & Percabangan Alur (*Branching Logic*)**:
   - Mendukung tipe **Pilihan Ganda** (*Multiple Choice*) dan **Isian Bebas** (*Text Input*).
   - Setiap pilihan dapat diarahkan ke pertanyaan lanjutan tertentu atau langsung ke halaman akhir (*Ending Screen*) dengan pesan penutup kustom + animasi konfeti (*confetti celebration*).
-  - Dilengkapi tombol **"Kembali Baca Teks Surat 💌"** dan keterangan *refresh halaman* di setiap kartu pertanyaan agar si dia bisa membaca ulang isi surat kapan saja sebelum menjawab.
+  - Dilengkapi keterangan *refresh halaman* di setiap kartu pertanyaan agar si dia bisa me-refresh halaman kapan saja untuk mengulang dan membaca ulang surat dari awal.
 - **Peringatan & Mode Kenangan untuk Sesi Sekali Isi**:
   - Sebelum dijawab, sesi sekali isi menampilkan kotak **"Catatan Penting: Hanya Bisa Diisi 1 Kali Saja"** dan badge **`Hanya 1x Isi`** agar tidak asal dijawab oleh orang lain.
   - Setelah dijawab dan halaman di-refresh (atau dibuka dari perangkat lain), amplop awal dan isi surat **tetap bisa dibuka dan dibaca kapan saja**, menampilkan **Pesan Penutup Untukmu ❤️** (respon kamu atas jawabannya) dan badge **`Sudah Dijawab ❤️`**, sementara tombol mulai pertanyaan & catatan penting otomatis disembunyikan.

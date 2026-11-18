@@ -245,7 +245,7 @@ export default function IntroScreen({
                   </p>
                   <div className="mt-2.5 pt-2 border-t border-amber-200/60 text-[11px] sm:text-xs text-amber-800/90 flex items-center gap-1.5">
                     <RotateCcw className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                    <span>Jika belum selesai membaca atau terlanjur tertekan lanjut, kamu bisa me-refresh halaman kapan saja atau menekan tombol &quot;Kembali Baca Surat&quot; di halaman pertanyaan.</span>
+                    <span>Jika belum selesai membaca atau terlanjur tertekan lanjut, kamu bisa me-refresh halaman kapan saja untuk membaca ulang dari awal.</span>
                   </div>
                 </div>
               </div>

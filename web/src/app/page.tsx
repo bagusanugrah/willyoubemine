@@ -310,7 +310,6 @@ function RomanticFlow() {
             currentIndex={questionCount}
             isSubmitting={isSubmitting}
             singleSubmission={!session?.allow_multiple_submissions}
-            onBackToIntro={() => setStep('intro')}
             onSubmit={handleQuestionSubmit}
           />
         )}
