@@ -208,9 +208,8 @@ export default function IntroScreen({
           <p className="text-rose-950/90 text-base sm:text-lg leading-relaxed whitespace-pre-line text-left font-serif">
             {text}
           </p>
-          <div className="mt-4 flex items-center justify-end gap-1.5 text-xs text-rose-400 font-sans italic">
-            <span>Ditulis setulus hati</span>
-            <Heart className="w-3.5 h-3.5 fill-rose-400 text-rose-400 inline" />
+          <div className="mt-4 flex items-center justify-end text-sm text-rose-500/90 font-serif italic font-medium">
+            <span>~{senderName || 'Bagus'}</span>
           </div>
         </div>
 

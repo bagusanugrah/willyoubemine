@@ -244,6 +244,7 @@ function RomanticFlow() {
       <LetterHistoryModal
         isOpen={isHistoryOpen}
         history={history}
+        senderName={senderName}
         onClose={() => setIsHistoryOpen(false)}
       />
 

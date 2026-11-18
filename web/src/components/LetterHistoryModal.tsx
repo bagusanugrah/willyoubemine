@@ -6,7 +6,6 @@ import ProtectedAnswersViewer from './ProtectedAnswersViewer';
 import {
   X,
   BookHeart,
-  Heart,
   MailOpen,
   ArrowLeft,
   Calendar,
@@ -17,6 +16,7 @@ import {
 interface LetterHistoryModalProps {
   isOpen: boolean;
   history: HistoryLetter[];
+  senderName?: string;
   onClose: () => void;
 }
 
@@ -38,6 +38,7 @@ function formatIndonesianDate(isoString?: string): string {
 export default function LetterHistoryModal({
   isOpen,
   history,
+  senderName = 'Bagus',
   onClose,
 }: LetterHistoryModalProps) {
   const [selectedLetter, setSelectedLetter] = useState<HistoryLetter | null>(null);
@@ -211,9 +212,8 @@ export default function LetterHistoryModal({
                 <p className="text-rose-950/90 text-sm sm:text-base leading-relaxed whitespace-pre-line font-serif">
                   {selectedLetter.intro_text}
                 </p>
-                <div className="mt-4 flex items-center justify-end gap-1.5 text-xs text-rose-400 font-sans italic">
-                  <span>Ditulis setulus hati</span>
-                  <Heart className="w-3.5 h-3.5 fill-rose-400 text-rose-400 inline" />
+                <div className="mt-4 flex items-center justify-end text-sm text-rose-500/90 font-serif italic font-medium">
+                  <span>~{senderName || 'Bagus'}</span>
                 </div>
               </div>
 
