@@ -18,7 +18,6 @@ export async function GET(req: NextRequest) {
         config: defaultMockConfig,
         session: defaultMockSession,
         questions: defaultMockQuestions,
-        answered_ending_text: '',
         history: [],
         is_mock: true,
       });
@@ -86,7 +85,6 @@ export async function GET(req: NextRequest) {
         config: safeConfig,
         session: null,
         questions: [],
-        answered_ending_text: '',
         history: [],
         is_mock: false,
       });
@@ -94,21 +92,19 @@ export async function GET(req: NextRequest) {
 
     const currentSession = sessionData;
 
-    // Auto-sync & ambil respon akhir (tanpa mengirim jawaban privasi user):
+    // Auto-sync status is_answered (tanpa mengirim jawaban maupun respon penutup ke publik):
     // Jika session ditandai is_answered = true, tapi jawabannya sudah dihapus dari tabel submissions,
     // kembalikan is_answered menjadi false agar web otomatis bisa diisi kembali.
     // Sebaliknya jika ada submission di DB tapi is_answered = false, sinkronkan jadi true.
-    let answeredEndingText = '';
     if (currentSession && currentSession.id) {
       const { data: subs } = await db
         .from('submissions')
-        .select('id, final_ending_text, created_at')
+        .select('id')
         .eq('session_id', currentSession.id)
-        .order('created_at', { ascending: false });
+        .limit(1);
 
-      const actualCount = subs ? subs.length : 0;
-      if (actualCount > 0) {
-        answeredEndingText = subs?.[0]?.final_ending_text || '';
+      const hasSubmission = Array.isArray(subs) && subs.length > 0;
+      if (hasSubmission) {
         if (!currentSession.is_answered) {
           currentSession.is_answered = true;
           await db
@@ -116,7 +112,7 @@ export async function GET(req: NextRequest) {
             .update({ is_answered: true, updated_at: new Date().toISOString() })
             .eq('id', currentSession.id);
         }
-      } else if (currentSession.is_answered && actualCount === 0) {
+      } else if (currentSession.is_answered && !hasSubmission) {
         currentSession.is_answered = false;
         await db
           .from('sessions')
@@ -144,28 +140,28 @@ export async function GET(req: NextRequest) {
     // 4. Fetch letter history:
     // Hanya sesi lain (selain sesi yang sedang aktif saat ini) yang MASIH ADA di tabel sessions
     // DAN benar-benar memiliki minimal 1 jawaban di tabel submissions.
-    // Privasi: JANGAN kirim kolom 'answers' ke publik, cukup respon penutup ('final_ending_text') saja.
+    // Privasi: JANGAN kirim kolom 'answers' maupun 'final_ending_text' ke publik —
+    // keduanya hanya boleh dibuka via /api/session-answers setelah verifikasi kunci akses.
     let history: Array<{
       id: string;
       name: string;
       intro_title: string;
       intro_text: string;
       answered_at: string;
-      final_ending_text: string;
       requires_access_key: boolean;
     }> = [];
 
     if (currentSession && currentSession.id && currentSession.id !== defaultMockSession.id) {
       const { data: allSubmissions, error: histSubError } = await db
         .from('submissions')
-        .select('session_id, final_ending_text, created_at')
+        .select('session_id, created_at')
         .neq('session_id', currentSession.id)
         .order('created_at', { ascending: false });
 
       if (!histSubError && allSubmissions && allSubmissions.length > 0) {
         const latestSubBySession = new Map<
           string,
-          { session_id: string; final_ending_text?: string; created_at?: string }
+          { session_id: string; created_at?: string }
         >();
         for (const sub of allSubmissions) {
           if (sub.session_id && !latestSubBySession.has(sub.session_id)) {
@@ -192,7 +188,6 @@ export async function GET(req: NextRequest) {
                   intro_title: sess.intro_title,
                   intro_text: sess.intro_text,
                   answered_at: sub?.created_at || sess.created_at || '',
-                  final_ending_text: sub?.final_ending_text || '',
                   requires_access_key: hasKey,
                 };
               })
@@ -216,7 +211,6 @@ export async function GET(req: NextRequest) {
       config: safeConfig,
       session: safeSession,
       questions: questions,
-      answered_ending_text: answeredEndingText,
       history: history,
       is_mock: false,
     });
@@ -226,7 +220,6 @@ export async function GET(req: NextRequest) {
       config: defaultMockConfig,
       session: defaultMockSession,
       questions: defaultMockQuestions,
-      answered_ending_text: '',
       history: [],
       is_mock: true,
     });

@@ -29,7 +29,6 @@ function RomanticFlow() {
   const [clientSessionId, setClientSessionId] = useState<string>('');
   const [isEnvelopeOpened, setIsEnvelopeOpened] = useState<boolean>(false);
   const [isAlreadyAnswered, setIsAlreadyAnswered] = useState<boolean>(false);
-  const [answeredEndingText, setAnsweredEndingText] = useState<string>('');
   const [senderName, setSenderName] = useState<string>('Bagus');
   const [recipientName, setRecipientName] = useState<string>('Sondang');
   const [verifiedAccessKey, setVerifiedAccessKey] = useState<string>('');
@@ -63,7 +62,6 @@ function RomanticFlow() {
         const historyLetters: HistoryLetter[] = Array.isArray(data.history) ? data.history : [];
 
         setHistory(historyLetters);
-        setAnsweredEndingText(typeof data.answered_ending_text === 'string' ? data.answered_ending_text : '');
         if (typeof data.config?.sender_name === 'string' && data.config.sender_name.trim()) {
           setSenderName(data.config.sender_name.trim());
         }
@@ -291,7 +289,6 @@ function RomanticFlow() {
             recipientName={recipientName}
             singleSubmission={!session.allow_multiple_submissions}
             isAlreadyAnswered={isAlreadyAnswered}
-            endingResponse={answeredEndingText}
             requiresAccessKey={Boolean(session.requires_access_key)}
             isKeyVerified={Boolean(verifiedAccessKey)}
             onVerifyKey={handleVerifyKey}

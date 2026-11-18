@@ -61,10 +61,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // 2. Kunci valid -> ambil jawaban terbaru untuk sesi ini
+    // 2. Kunci valid -> ambil jawaban & respon penutup terbaru untuk sesi ini
     const { data: subData, error: subErr } = await db
       .from('submissions')
-      .select('answers, created_at')
+      .select('answers, final_ending_text, created_at')
       .eq('session_id', session_id)
       .order('created_at', { ascending: false })
       .limit(1)
@@ -74,12 +74,15 @@ export async function POST(req: Request) {
       return NextResponse.json({
         valid: true,
         answers: [],
+        final_ending_text: '',
       });
     }
 
     return NextResponse.json({
       valid: true,
       answers: Array.isArray(subData.answers) ? subData.answers : [],
+      final_ending_text:
+        typeof subData.final_ending_text === 'string' ? subData.final_ending_text : '',
       answered_at: subData.created_at || '',
     });
   } catch (err) {

@@ -217,19 +217,7 @@ export default function LetterHistoryModal({
                 </div>
               </div>
 
-              {/* Final Ending Message (Respon Bagus atas jawaban Sondang) */}
-              {selectedLetter.final_ending_text && (
-                <div className="my-4 p-4 sm:p-5 rounded-2xl bg-rose-50/90 border border-rose-200/80 text-center shadow-xs">
-                  <p className="text-[11px] uppercase tracking-wider font-bold text-rose-500 mb-1.5">
-                    Pesan Penutup Untukmu ❤️
-                  </p>
-                  <p className="text-rose-950 text-sm sm:text-base font-serif italic leading-relaxed whitespace-pre-line">
-                    &ldquo;{selectedLetter.final_ending_text}&rdquo;
-                  </p>
-                </div>
-              )}
-
-              {/* Lihat kembali jawaban sebelumnya (hanya jika sesi punya kunci akses) */}
+              {/* Lihat kembali jawaban & respon penutup (hanya jika sesi punya kunci akses) */}
               {selectedLetter.requires_access_key && (
                 <ProtectedAnswersViewer sessionId={selectedLetter.id} />
               )}

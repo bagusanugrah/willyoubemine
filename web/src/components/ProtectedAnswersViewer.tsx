@@ -17,6 +17,7 @@ export default function ProtectedAnswersViewer({
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [unlockedAnswers, setUnlockedAnswers] = useState<AnswerItem[] | null>(null);
+  const [unlockedEndingText, setUnlockedEndingText] = useState<string>('');
 
   // Otomatis kunci ulang setiap kali berganti surat/sesi
   useEffect(() => {
@@ -26,6 +27,7 @@ export default function ProtectedAnswersViewer({
     setErrorMsg('');
     setIsLoading(false);
     setUnlockedAnswers(null);
+    setUnlockedEndingText('');
   }, [sessionId]);
 
   const handleUnlock = async (e?: React.FormEvent) => {
@@ -52,6 +54,9 @@ export default function ProtectedAnswersViewer({
 
       if (res.ok && data.valid) {
         setUnlockedAnswers(Array.isArray(data.answers) ? data.answers : []);
+        setUnlockedEndingText(
+          typeof data.final_ending_text === 'string' ? data.final_ending_text : ''
+        );
         setKeyInput('');
         setShowKey(false);
         setIsPromptOpen(false);
@@ -67,6 +72,7 @@ export default function ProtectedAnswersViewer({
 
   const handleLockAgain = () => {
     setUnlockedAnswers(null);
+    setUnlockedEndingText('');
     setIsPromptOpen(false);
     setKeyInput('');
     setShowKey(false);
@@ -74,7 +80,7 @@ export default function ProtectedAnswersViewer({
   };
 
   // =========================================================================
-  // STATE 3: JAWABAN SUDAH TERBUKA
+  // STATE 3: JAWABAN & RESPON SUDAH TERBUKA
   // =========================================================================
   if (unlockedAnswers !== null) {
     return (
@@ -82,7 +88,7 @@ export default function ProtectedAnswersViewer({
         <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-rose-100">
           <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-800">
             <LockOpen className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>Jawabanmu di Surat Ini</span>
+            <span>Jawaban &amp; Respon di Surat Ini</span>
           </div>
           <button
             type="button"
@@ -115,6 +121,19 @@ export default function ProtectedAnswersViewer({
             ))}
           </div>
         )}
+
+        {unlockedEndingText && (
+          <div className="mt-4 pt-4 border-t border-rose-100">
+            <div className="p-4 sm:p-5 rounded-xl bg-rose-50/95 border border-rose-200/80 text-center">
+              <p className="text-[11px] uppercase tracking-wider font-bold text-rose-500 mb-1.5">
+                Pesan Penutup Untukmu ❤️
+              </p>
+              <p className="text-rose-950 text-sm sm:text-base font-serif italic leading-relaxed whitespace-pre-line">
+                &ldquo;{unlockedEndingText}&rdquo;
+              </p>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -134,7 +153,7 @@ export default function ProtectedAnswersViewer({
             className="flex items-center gap-1.5 text-xs font-bold text-rose-800"
           >
             <KeyRound className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-            <span>Masukkan Kunci Akses untuk Melihat Jawabanmu</span>
+            <span>Masukkan Kunci Akses untuk Melihat Jawaban &amp; Respon</span>
           </label>
           <button
             type="button"
@@ -203,7 +222,7 @@ export default function ProtectedAnswersViewer({
             ) : (
               <>
                 <LockOpen className="w-3.5 h-3.5" />
-                <span>Buka Jawaban</span>
+                <span>Buka</span>
               </>
             )}
           </button>
@@ -230,7 +249,7 @@ export default function ProtectedAnswersViewer({
         className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 hover:bg-rose-50 text-rose-700 hover:text-rose-900 border border-rose-200 text-xs sm:text-sm font-semibold shadow-xs transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
       >
         <Lock className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-        <span>Lihat Jawabanmu</span>
+        <span>Lihat Jawaban &amp; Respon</span>
       </button>
     </div>
   );
