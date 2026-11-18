@@ -18,7 +18,7 @@ Aplikasi web romantis (**Next.js 16 + Tailwind CSS**) siap deploy ke Vercel deng
   - Nama Sesi.
   - Surat Pembuka (`intro_title` & `intro_text`) yang dibaca si dia sebelum menjawab.
   - Pesan Akhir Default (`default_ending_text`).
-  - **Kunci Akses Kustom per Sesi (`access_key`, opsional)**: Cegah orang lain/teman mengisi pertanyaan sebelum si dia — penerima wajib mengetik kunci kustom (tampil jelas tanpa disensor bintang `****`) tepat di atas tombol **"Mulai Pertanyaan"**.
+  - **Kunci Akses Kustom per Sesi (`access_key`, opsional)**: Cegah orang lain/teman mengisi pertanyaan sebelum si dia — penerima wajib mengetik kunci kustom (disensor layaknya password dengan tombol ikon mata untuk tampil/sembunyikan) tepat di atas tombol **"Mulai Pertanyaan"**.
   - Toggle **Batasi Hanya 1 Kali Isi (Anti-Spam WA)**.
   - Daftar pertanyaan khusus beserta alur percabangan (*branching logic*).
   - Riwayat jawaban masuk khusus untuk sesi tersebut.

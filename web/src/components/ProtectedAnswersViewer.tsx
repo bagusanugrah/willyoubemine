@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { AnswerItem } from '@/lib/types';
-import { KeyRound, Lock, LockOpen, AlertCircle, EyeOff } from 'lucide-react';
+import { KeyRound, Lock, LockOpen, AlertCircle, Eye, EyeOff } from 'lucide-react';
 
 interface ProtectedAnswersViewerProps {
   sessionId: string;
@@ -13,6 +13,7 @@ export default function ProtectedAnswersViewer({
 }: ProtectedAnswersViewerProps) {
   const [isPromptOpen, setIsPromptOpen] = useState(false);
   const [keyInput, setKeyInput] = useState('');
+  const [showKey, setShowKey] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [unlockedAnswers, setUnlockedAnswers] = useState<AnswerItem[] | null>(null);
@@ -21,6 +22,7 @@ export default function ProtectedAnswersViewer({
   useEffect(() => {
     setIsPromptOpen(false);
     setKeyInput('');
+    setShowKey(false);
     setErrorMsg('');
     setIsLoading(false);
     setUnlockedAnswers(null);
@@ -51,6 +53,7 @@ export default function ProtectedAnswersViewer({
       if (res.ok && data.valid) {
         setUnlockedAnswers(Array.isArray(data.answers) ? data.answers : []);
         setKeyInput('');
+        setShowKey(false);
         setIsPromptOpen(false);
       } else {
         setErrorMsg(data.error || 'Kunci akses salah. Periksa kembali ketikanmu yaa.');
@@ -66,6 +69,7 @@ export default function ProtectedAnswersViewer({
     setUnlockedAnswers(null);
     setIsPromptOpen(false);
     setKeyInput('');
+    setShowKey(false);
     setErrorMsg('');
   };
 
@@ -138,6 +142,7 @@ export default function ProtectedAnswersViewer({
               setIsPromptOpen(false);
               setErrorMsg('');
               setKeyInput('');
+              setShowKey(false);
             }}
             className="text-xs text-rose-400 hover:text-rose-700 font-medium cursor-pointer"
           >
@@ -146,26 +151,41 @@ export default function ProtectedAnswersViewer({
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2">
-          <input
-            id={`unlock-key-${sessionId}`}
-            type="text"
-            value={keyInput}
-            onChange={(e) => {
-              setKeyInput(e.target.value);
-              if (errorMsg) setErrorMsg('');
-            }}
-            placeholder="Ketik kunci akses..."
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            disabled={isLoading}
-            className={`flex-1 px-3.5 py-2.5 rounded-xl bg-white border text-rose-950 placeholder:text-rose-300 text-sm font-medium focus:outline-none focus:ring-2 transition-all ${
-              errorMsg
-                ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-                : 'border-rose-200 focus:border-rose-400 focus:ring-rose-200'
-            }`}
-          />
+          <div className="relative flex-1">
+            <input
+              id={`unlock-key-${sessionId}`}
+              type={showKey ? 'text' : 'password'}
+              value={keyInput}
+              onChange={(e) => {
+                setKeyInput(e.target.value);
+                if (errorMsg) setErrorMsg('');
+              }}
+              placeholder="Ketik kunci akses..."
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              disabled={isLoading}
+              className={`w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-white border text-rose-950 placeholder:text-rose-300 text-sm font-medium focus:outline-none focus:ring-2 transition-all ${
+                errorMsg
+                  ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
+                  : 'border-rose-200 focus:border-rose-400 focus:ring-rose-200'
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowKey((prev) => !prev)}
+              disabled={isLoading}
+              aria-label={showKey ? 'Sembunyikan kunci akses' : 'Tampilkan kunci akses'}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-rose-400 hover:text-rose-600 focus:outline-none transition-colors cursor-pointer"
+            >
+              {showKey ? (
+                <EyeOff className="w-4 h-4" />
+              ) : (
+                <Eye className="w-4 h-4" />
+              )}
+            </button>
+          </div>
           <button
             type="submit"
             disabled={isLoading}

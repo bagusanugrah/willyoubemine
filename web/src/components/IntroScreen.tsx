@@ -12,6 +12,8 @@ import {
   CheckCircle2,
   KeyRound,
   AlertCircle,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 
 interface IntroScreenProps {
@@ -52,6 +54,7 @@ export default function IntroScreen({
   const [isOpened, setIsOpened] = useState(defaultOpened);
   const [isAnimating, setIsAnimating] = useState(false);
   const [accessKeyInput, setAccessKeyInput] = useState('');
+  const [showAccessKey, setShowAccessKey] = useState(false);
   const [keyError, setKeyError] = useState('');
   const [isVerifyingKey, setIsVerifyingKey] = useState(false);
 
@@ -269,32 +272,47 @@ export default function IntroScreen({
                     <KeyRound className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                     <span>Masukkan Kunci Akses</span>
                   </label>
-                  <input
-                    id="session-access-key"
-                    type="text"
-                    value={accessKeyInput}
-                    onChange={(e) => {
-                      setAccessKeyInput(e.target.value);
-                      if (keyError) setKeyError('');
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleStartClick();
-                      }
-                    }}
-                    placeholder="Ketik kunci akses di sini..."
-                    autoComplete="off"
-                    autoCorrect="off"
-                    autoCapitalize="off"
-                    spellCheck={false}
-                    disabled={isVerifyingKey}
-                    className={`w-full px-4 py-3 rounded-2xl bg-white/95 border-2 text-rose-950 placeholder:text-rose-300 text-sm sm:text-base font-medium tracking-wide focus:outline-none focus:ring-2 transition-all shadow-inner ${
-                      keyError
-                        ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-                        : 'border-rose-200 focus:border-rose-400 focus:ring-rose-200'
-                    }`}
-                  />
+                  <div className="relative">
+                    <input
+                      id="session-access-key"
+                      type={showAccessKey ? 'text' : 'password'}
+                      value={accessKeyInput}
+                      onChange={(e) => {
+                        setAccessKeyInput(e.target.value);
+                        if (keyError) setKeyError('');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleStartClick();
+                        }
+                      }}
+                      placeholder="Ketik kunci akses di sini..."
+                      autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
+                      disabled={isVerifyingKey}
+                      className={`w-full pl-4 pr-11 py-3 rounded-2xl bg-white/95 border-2 text-rose-950 placeholder:text-rose-300 text-sm sm:text-base font-medium tracking-wide focus:outline-none focus:ring-2 transition-all shadow-inner ${
+                        keyError
+                          ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
+                          : 'border-rose-200 focus:border-rose-400 focus:ring-rose-200'
+                      }`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowAccessKey((prev) => !prev)}
+                      disabled={isVerifyingKey}
+                      aria-label={showAccessKey ? 'Sembunyikan kunci akses' : 'Tampilkan kunci akses'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-rose-400 hover:text-rose-600 focus:outline-none transition-colors cursor-pointer"
+                    >
+                      {showAccessKey ? (
+                        <EyeOff className="w-4 h-4 sm:w-5 sm:h-5" />
+                      ) : (
+                        <Eye className="w-4 h-4 sm:w-5 sm:h-5" />
+                      )}
+                    </button>
+                  </div>
                   {keyError && (
                     <p className="mt-1.5 px-1 text-xs font-semibold text-red-600 flex items-center gap-1">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
