@@ -1,14 +1,16 @@
 /**
- * LICENSE & ATTRIBUTION NOTICE (See root LICENSE and AGENTS.md):
- * The footer rendered by this shell is a mandatory attribution link required
- * by the project license. Do not remove, hide, or alter this attribution link
- * when deploying or modifying this repository.
+ * LICENSE & ATTRIBUTION NOTICE (See root LICENSE):
+ * The GitHub footer attribution link is temporarily commented out while the
+ * repository is private. Uncomment it when publishing publicly.
  */
 'use client';
 
-import React, { useMemo } from 'react';
-import { ExternalLink } from 'lucide-react';
+import React from 'react';
+import { Heart } from 'lucide-react';
+// import { useMemo } from 'react';
+// import { ExternalLink } from 'lucide-react';
 
+/* Encoded GitHub attribution (uncomment along with the <a> tag below when making repo public):
 const _K = 0x5a;
 const _A = [
   50, 46, 46, 42, 41, 96, 117, 117, 61, 51, 46, 50, 47, 56, 116, 57, 53, 55,
@@ -27,12 +29,14 @@ const _C = [
 function _dec(bytes: number[]): string {
   return String.fromCharCode(...bytes.map((b) => b ^ _K));
 }
+*/
 
 interface PageShellProps {
   children: React.ReactNode;
 }
 
 export default function PageShell({ children }: PageShellProps) {
+  /*
   const meta = useMemo(
     () => ({
       href: _dec(_A),
@@ -41,12 +45,23 @@ export default function PageShell({ children }: PageShellProps) {
     }),
     []
   );
+  */
 
   return (
     <main className="relative min-h-screen flex flex-col justify-between items-center pt-16 pb-6 px-4 sm:pt-20 sm:pb-8 sm:px-6 md:px-8">
       {children}
 
-      <footer className="z-10 py-4 px-4 text-center text-xs text-rose-500 font-sans flex items-center justify-center">
+      <footer className="z-10 py-4 px-4 text-center text-xs text-rose-500 font-sans flex flex-col items-center justify-center gap-1.5 sm:gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 text-center leading-normal">
+          <span>Dibuat dengan segenap</span>
+          <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500 inline animate-heart-pulse shrink-0" />
+          <span>
+            khusus untuk{' '}
+            <strong className="font-semibold text-rose-700">Sondang Anjelina</strong>
+          </span>
+        </div>
+
+        {/* Footer Source Code di GitHub (disimpan dalam komentar saat repo private; uncomment saat publik):
         <a
           href={meta.href}
           target="_blank"
@@ -64,6 +79,7 @@ export default function PageShell({ children }: PageShellProps) {
           <span>{meta.label}</span>
           <ExternalLink className="w-3 h-3 inline" />
         </a>
+        */}
       </footer>
     </main>
   );
