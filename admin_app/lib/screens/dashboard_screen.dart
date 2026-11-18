@@ -90,7 +90,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               if (formKey.currentState!.validate()) {
                 final newSession = AppSession.create(
                   name: nameController.text.trim(),
-                  isPublished: _sessions.isEmpty, // Jika sesi pertama, langsung jadikan published
+                  isPublished: false, // Selalu mulai sebagai Draft hingga pengaturan dilengkapi & disimpan
                 );
                 await _supabaseService.saveSession(newSession);
                 if (ctx.mounted) Navigator.pop(ctx, true);
@@ -142,6 +142,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _publishSession(AppSession session) async {
+    if (!session.isSettingsComplete) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Lengkapi & simpan seluruh pengaturan sesi (kecuali Kunci Akses) terlebih dahulu sebelum publish!',
+            ),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+      return;
+    }
+
     await _supabaseService.publishSession(session.id);
     _loadSessions();
 
@@ -482,12 +497,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                             if (!sess.isPublished)
                               OutlinedButton.icon(
-                                onPressed: () => _publishSession(sess),
+                                onPressed: sess.isSettingsComplete
+                                    ? () => _publishSession(sess)
+                                    : null,
                                 icon: const Icon(Icons.rocket_launch_rounded, size: 16),
                                 label: const Text('Publish ke Web'),
                               ),
                           ],
                         ),
+                        if (!sess.isPublished && !sess.isSettingsComplete) ...[
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.info_outline_rounded,
+                                size: 14,
+                                color: Colors.amber.shade800,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  'Lengkapi & simpan pengaturan sesi terlebih dahulu agar bisa dipublish.',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.amber.shade900,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),

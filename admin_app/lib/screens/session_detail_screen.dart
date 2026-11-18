@@ -35,6 +35,30 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   bool _isLoading = true;
   bool _isSavingSettings = false;
 
+  bool get _areRequiredFieldsFilled =>
+      _nameController.text.trim().isNotEmpty &&
+      _introTitleController.text.trim().isNotEmpty &&
+      _introTextController.text.trim().isNotEmpty &&
+      _defaultEndingController.text.trim().isNotEmpty;
+
+  bool get _hasUnsavedChanges =>
+      _nameController.text.trim() != _session.name.trim() ||
+      _introTitleController.text.trim() != _session.introTitle.trim() ||
+      _introTextController.text.trim() != _session.introText.trim() ||
+      _defaultEndingController.text.trim() != _session.defaultEndingText.trim() ||
+      _accessKeyController.text.trim() != _session.accessKey.trim() ||
+      _allowMultipleSubmissions != _session.allowMultipleSubmissions;
+
+  /// Publish hanya boleh jika seluruh pengaturan wajib sudah terisi dan tersimpan (tidak ada perubahan tertunda)
+  bool get _canPublish =>
+      _session.isSettingsComplete && !_hasUnsavedChanges && !_isSavingSettings;
+
+  void _onSettingsChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -46,11 +70,22 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     _accessKeyController = TextEditingController(text: _session.accessKey);
     _allowMultipleSubmissions = _session.allowMultipleSubmissions;
 
+    _nameController.addListener(_onSettingsChanged);
+    _introTitleController.addListener(_onSettingsChanged);
+    _introTextController.addListener(_onSettingsChanged);
+    _defaultEndingController.addListener(_onSettingsChanged);
+    _accessKeyController.addListener(_onSettingsChanged);
+
     _loadData();
   }
 
   @override
   void dispose() {
+    _nameController.removeListener(_onSettingsChanged);
+    _introTitleController.removeListener(_onSettingsChanged);
+    _introTextController.removeListener(_onSettingsChanged);
+    _defaultEndingController.removeListener(_onSettingsChanged);
+    _accessKeyController.removeListener(_onSettingsChanged);
     _nameController.dispose();
     _introTitleController.dispose();
     _introTextController.dispose();
@@ -113,9 +148,19 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   }
 
   Future<void> _saveSessionSettings() async {
-    if (_nameController.text.trim().isEmpty) {
+    if (!_areRequiredFieldsFilled) {
+      final missing = <String>[];
+      if (_nameController.text.trim().isEmpty) missing.add('Nama Sesi');
+      if (_introTitleController.text.trim().isEmpty) missing.add('Judul Surat Pembuka');
+      if (_introTextController.text.trim().isEmpty) missing.add('Isi Surat Pembuka');
+      if (_defaultEndingController.text.trim().isEmpty) missing.add('Pesan Akhir Default');
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Nama sesi tidak boleh kosong!')),
+        SnackBar(
+          content: Text('Wajib diisi terlebih dahulu: ${missing.join(', ')}'),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.red.shade700,
+        ),
       );
       return;
     }
@@ -153,6 +198,23 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
 
   Future<void> _togglePublish() async {
     final newPublishState = !_session.isPublished;
+    if (newPublishState && !_canPublish) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              !_areRequiredFieldsFilled
+                  ? 'Lengkapi seluruh pengaturan sesi (kecuali Kunci Akses) lalu simpan dulu sebelum publish!'
+                  : 'Simpan perubahan pengaturan sesi terlebih dahulu sebelum publish!',
+            ),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.orange.shade800,
+          ),
+        );
+      }
+      return;
+    }
+
     if (newPublishState) {
       await _supabaseService.publishSession(_session.id);
     } else {
@@ -305,10 +367,16 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                 _session.isPublished
                     ? Icons.cloud_done_rounded
                     : Icons.cloud_upload_outlined,
-                color: _session.isPublished ? Colors.green : null,
+                color: _session.isPublished
+                    ? Colors.green
+                    : (_canPublish ? null : Colors.grey.shade400),
               ),
-              tooltip: _session.isPublished ? 'Sedang Tayang di Web' : 'Publish ke Web',
-              onPressed: _togglePublish,
+              tooltip: _session.isPublished
+                  ? 'Sedang Tayang di Web'
+                  : (_canPublish
+                      ? 'Publish ke Web'
+                      : 'Lengkapi & simpan pengaturan sesi terlebih dahulu'),
+              onPressed: (_session.isPublished || _canPublish) ? _togglePublish : null,
             ),
             IconButton(
               icon: const Icon(Icons.delete_outline_rounded, color: Colors.red),
@@ -432,10 +500,18 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                         const SizedBox(height: 8),
                         Text(
                           _session.isPublished
-                              ? 'Sesi ini aktif di halaman utama web pacarmu.'
-                              : 'Aktifkan publish jika ingin sesi ini muncul di web.',
+                              ? (_hasUnsavedChanges
+                                  ? 'Ada perubahan yang belum disimpan. Klik Simpan Pengaturan Sesi.'
+                                  : 'Sesi ini aktif di halaman utama web pacarmu.')
+                              : (!_areRequiredFieldsFilled
+                                  ? 'Lengkapi semua pengaturan sesi (kecuali Kunci Akses) lalu simpan dulu sebelum publish.'
+                                  : (_hasUnsavedChanges
+                                      ? 'Klik Simpan Pengaturan Sesi terlebih dahulu untuk mengaktifkan tombol Publish.'
+                                      : 'Pengaturan lengkap & tersimpan. Siap dipublish ke web!')),
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                            color: (!_session.isPublished && !_canPublish) || _hasUnsavedChanges
+                                ? Colors.amber.shade900
+                                : colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -447,7 +523,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       FilledButton.tonal(
-                        onPressed: _togglePublish,
+                        onPressed: (_session.isPublished || _canPublish) ? _togglePublish : null,
                         child: Text(_session.isPublished ? 'Jadikan Draft' : 'Publish Web'),
                       ),
                       if (isAnswered) ...[
@@ -473,7 +549,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
           TextFormField(
             controller: _nameController,
             decoration: const InputDecoration(
-              labelText: 'Nama Sesi',
+              labelText: 'Nama Sesi *',
               hintText: 'Contoh: Nembak Dia ❤️ / Ngajak Dinner / Lamaran Nikah',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.favorite_rounded, color: Colors.pink),
@@ -485,7 +561,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
           TextFormField(
             controller: _introTitleController,
             decoration: const InputDecoration(
-              labelText: 'Judul Surat Pembuka',
+              labelText: 'Judul Surat Pembuka *',
               hintText: 'Contoh: Hai Manis... ❤️',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.favorite_rounded, color: Colors.pink),
@@ -497,7 +573,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
             controller: _introTextController,
             maxLines: 4,
             decoration: const InputDecoration(
-              labelText: 'Isi Teks / Surat Pembuka',
+              labelText: 'Isi Teks / Surat Pembuka *',
               hintText: 'Tuliskan pesan pembuka yang dibaca sebelum pertanyaan dimulai...',
               border: OutlineInputBorder(),
               alignLabelWithHint: true,
@@ -510,7 +586,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
             controller: _defaultEndingController,
             maxLines: 2,
             decoration: const InputDecoration(
-              labelText: 'Pesan Akhir Default',
+              labelText: 'Pesan Akhir Default *',
               hintText: 'Pesan jika pilihan tidak memiliki teks akhir kustom.',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.flag_rounded),
@@ -568,9 +644,49 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
           ),
           const SizedBox(height: 24),
 
+          if (!_areRequiredFieldsFilled) ...[
+            Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, size: 16, color: Colors.amber.shade800),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Wajib mengisi semua kolom bertanda (*) sebelum menyimpan dan publish.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.amber.shade900,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ] else if (_hasUnsavedChanges) ...[
+            Row(
+              children: [
+                Icon(Icons.info_outline_rounded, size: 16, color: colorScheme.primary),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Simpan perubahan terlebih dahulu agar tombol Publish Web aktif.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
+
           // Tombol Simpan
           FilledButton.icon(
-            onPressed: _isSavingSettings ? null : _saveSessionSettings,
+            onPressed: (_isSavingSettings || !_areRequiredFieldsFilled)
+                ? null
+                : _saveSessionSettings,
             icon: const Icon(Icons.save_rounded),
             label: Text(
               _isSavingSettings ? 'Menyimpan...' : 'Simpan Pengaturan Sesi',

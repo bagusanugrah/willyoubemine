@@ -196,7 +196,7 @@ export default function IntroScreen({
 
         {/* Title */}
         <h1 className="text-2xl sm:text-3xl font-extrabold text-rose-900 mb-4 tracking-tight leading-snug">
-          {title || 'Hai Kamu... ❤️'}
+          {title}
         </h1>
 
         {/* Letter content */}

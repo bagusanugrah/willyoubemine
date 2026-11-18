@@ -61,21 +61,33 @@ export async function GET(req: NextRequest) {
 
     // Auto-fallback: Jika tidak ada sesi yang berstatus is_published = true
     // (misalnya sesi yang sedang publish baru saja dihapus),
-    // otomatis ambil sesi terbaru dari daftar draft dan jadikan is_published = true!
+    // otomatis ambil sesi terbaru dari daftar draft yang pengaturannya sudah lengkap!
     if (!sessionData && !requestedSessionId) {
-      const { data: latestDraft } = await db
+      const { data: drafts } = await db
         .from('sessions')
         .select('*')
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+        .order('created_at', { ascending: false });
 
-      if (latestDraft) {
-        sessionData = { ...latestDraft, is_published: true };
+      const completeDraft = Array.isArray(drafts)
+        ? drafts.find(
+            (d) =>
+              typeof d.name === 'string' &&
+              d.name.trim().length > 0 &&
+              typeof d.intro_title === 'string' &&
+              d.intro_title.trim().length > 0 &&
+              typeof d.intro_text === 'string' &&
+              d.intro_text.trim().length > 0 &&
+              typeof d.default_ending_text === 'string' &&
+              d.default_ending_text.trim().length > 0
+          )
+        : null;
+
+      if (completeDraft) {
+        sessionData = { ...completeDraft, is_published: true };
         await db
           .from('sessions')
           .update({ is_published: true, updated_at: new Date().toISOString() })
-          .eq('id', latestDraft.id);
+          .eq('id', completeDraft.id);
       }
     }
 

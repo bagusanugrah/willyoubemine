@@ -94,6 +94,13 @@ class AppSession {
     };
   }
 
+  /// Memastikan seluruh pengaturan wajib sesi (kecuali kunci akses) sudah terisi.
+  bool get isSettingsComplete =>
+      name.trim().isNotEmpty &&
+      introTitle.trim().isNotEmpty &&
+      introText.trim().isNotEmpty &&
+      defaultEndingText.trim().isNotEmpty;
+
   AppSession copyWith({
     String? id,
     String? name,

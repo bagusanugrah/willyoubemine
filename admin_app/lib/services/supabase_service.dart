@@ -334,19 +334,21 @@ class SupabaseService {
 
       if ((published as List).isEmpty) {
         // Jika sesi yang baru dihapus adalah satu-satunya yang publish,
-        // otomatis publish sesi terbaru yang masih tersisa di draft!
-        final latestRemaining = await _client!
+        // otomatis publish sesi terbaru yang pengaturannya sudah lengkap!
+        final remainingDrafts = await _client!
             .from('sessions')
-            .select('id')
-            .order('created_at', ascending: false)
-            .limit(1);
+            .select()
+            .order('created_at', ascending: false);
 
-        if ((latestRemaining as List).isNotEmpty) {
-          final latestId = latestRemaining.first['id'] as String;
-          await _client!.from('sessions').update({
-            'is_published': true,
-            'updated_at': DateTime.now().toIso8601String(),
-          }).eq('id', latestId);
+        for (final item in (remainingDrafts as List)) {
+          final candidate = AppSession.fromJson(Map<String, dynamic>.from(item));
+          if (candidate.isSettingsComplete) {
+            await _client!.from('sessions').update({
+              'is_published': true,
+              'updated_at': DateTime.now().toIso8601String(),
+            }).eq('id', candidate.id);
+            break;
+          }
         }
       }
 

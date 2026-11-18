@@ -157,7 +157,7 @@ export default function LetterHistoryModal({
                     </div>
 
                     <h3 className="text-sm sm:text-base font-bold text-rose-950 mb-1.5 line-clamp-2 group-hover:text-rose-700 transition-colors">
-                      {letter.intro_title || 'Surat Untukmu ❤️'}
+                      {letter.intro_title}
                     </h3>
 
                     <p className="text-xs sm:text-sm text-rose-900/75 font-serif line-clamp-2 leading-relaxed">
@@ -204,7 +204,7 @@ export default function LetterHistoryModal({
 
               {/* Letter Title */}
               <h3 className="text-xl sm:text-2xl font-extrabold text-rose-900 mb-4 tracking-tight leading-snug">
-                {selectedLetter.intro_title || 'Hai Kamu... ❤️'}
+                {selectedLetter.intro_title}
               </h3>
 
               {/* Full Letter Content */}
