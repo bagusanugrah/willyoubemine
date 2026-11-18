@@ -38,7 +38,7 @@ function formatIndonesianDate(isoString?: string): string {
 export default function LetterHistoryModal({
   isOpen,
   history,
-  senderName = 'Bagus',
+  senderName = 'pengagummu',
   onClose,
 }: LetterHistoryModalProps) {
   const [selectedLetter, setSelectedLetter] = useState<HistoryLetter | null>(null);
@@ -213,7 +213,7 @@ export default function LetterHistoryModal({
                   {selectedLetter.intro_text}
                 </p>
                 <div className="mt-4 flex items-center justify-end text-sm text-rose-500/90 font-serif italic font-medium">
-                  <span>~{senderName || 'Bagus'}</span>
+                  <span>~{senderName || 'pengagummu'}</span>
                 </div>
               </div>
 

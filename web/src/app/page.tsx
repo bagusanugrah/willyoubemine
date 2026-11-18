@@ -29,7 +29,7 @@ function RomanticFlow() {
   const [clientSessionId, setClientSessionId] = useState<string>('');
   const [isEnvelopeOpened, setIsEnvelopeOpened] = useState<boolean>(false);
   const [isAlreadyAnswered, setIsAlreadyAnswered] = useState<boolean>(false);
-  const [senderName, setSenderName] = useState<string>('Bagus');
+  const [senderName, setSenderName] = useState<string>('pengagummu');
   const [recipientName, setRecipientName] = useState<string>('Sondang');
   const [verifiedAccessKey, setVerifiedAccessKey] = useState<string>('');
   const verifiedAccessKeyRef = useRef<string>('');

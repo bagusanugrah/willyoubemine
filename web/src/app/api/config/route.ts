@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
       sender_name:
         typeof globalConfig?.sender_name === 'string' && globalConfig.sender_name.trim()
           ? globalConfig.sender_name.trim()
-          : 'Bagus',
+          : 'pengagummu',
       recipient_name:
         typeof globalConfig?.recipient_name === 'string' && globalConfig.recipient_name.trim()
           ? globalConfig.recipient_name.trim()
